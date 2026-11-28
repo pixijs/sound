@@ -307,7 +307,7 @@ class SoundLibrary
     }
 
     /**
-     * Pauses any playing sounds.
+     * Pauses any playing sounds. A sound played while paused starts on `resumeAll()`.
      * @return Instance for chaining.
      */
     public pauseAll(): this

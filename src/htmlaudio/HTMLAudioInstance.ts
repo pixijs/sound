@@ -348,6 +348,15 @@ class HTMLAudioInstance extends EventEmitter implements IMediaInstance
          * @event start
          */
         this.emit('start');
+
+        // There's no AudioContext to suspend, so a play during pauseAll() waits here for resumeAll(),
+        // which reads the position back from the element
+        if (this._media.context.paused)
+        {
+            this._pausedReal = true;
+            this._internalStop();
+            this._source.currentTime = start!;
+        }
     }
 
     /**
