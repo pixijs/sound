@@ -323,12 +323,20 @@ class HTMLAudioInstance extends EventEmitter implements IMediaInstance
         this._start = Math.max(0, this._start - HTMLAudioInstance.PADDING);
         this._end = Math.min(this._end + HTMLAudioInstance.PADDING, this._duration);
 
-        this._source.onloadedmetadata = () =>
+        // Set now so a resume before the metadata loads reads the start back. The handler sets it again,
+        // as Firefox can lose a position set this early. Skipped when it's already there: a seek to the
+        // same place still delays a resume
+        if (this._source.currentTime !== start)
+        {
+            this._source.currentTime = start!;
+        }
+        // On the data rather than the metadata: Firefox can load the metadata before the element can seek
+        this._source.onloadeddata = () =>
         {
             if (this._source)
             {
                 this._source.currentTime = start!;
-                this._source.onloadedmetadata = null;
+                this._source.onloadeddata = null;
                 this.emit('progress', start! / this._duration, this._duration);
                 Ticker.shared.add(this._onUpdate, this);
             }
@@ -355,7 +363,6 @@ class HTMLAudioInstance extends EventEmitter implements IMediaInstance
         {
             this._pausedReal = true;
             this._internalStop();
-            this._source.currentTime = start!;
         }
     }
 
