@@ -1,4 +1,4 @@
-import { type IMediaInstance, Sound, sound, utils } from '../src';
+import { htmlaudio, type IMediaInstance, Sound, sound, utils, webaudio } from '../src';
 
 const alert = '/test/resources/alert-7.mp3';
 
@@ -25,7 +25,7 @@ async function until(check: () => boolean, cap = 3000): Promise<boolean>
 
 for (const useLegacy of [false, true])
 {
-    describe(`play() during pauseAll() (${useLegacy ? 'htmlaudio' : 'webaudio'})`, () =>
+    describe(`pauseAll() and context.paused (${useLegacy ? 'htmlaudio' : 'webaudio'})`, () =>
     {
         let alias: string;
         let count = 0;
@@ -180,6 +180,45 @@ for (const useLegacy of [false, true])
 
             expect(next).toBe(instance);
             expect(await until(() => next.progress > 0.1)).toBe(true);
+        });
+
+        it('should not be paused when created', () =>
+        {
+            const context = useLegacy ? new htmlaudio.HTMLAudioContext() : new webaudio.WebAudioContext();
+
+            expect(context.paused).toBe(false);
+            context.destroy();
+        });
+
+        it('should wait while context.paused is set, then play from its start when set to false', async () =>
+        {
+            sound.context.paused = true;
+
+            const instance = s.play() as IMediaInstance;
+
+            expect(await waits(instance, 0)).toBe(true);
+
+            sound.context.paused = false;
+
+            expect((await progressToEnd(instance))[0]).toBeLessThan(0.2);
+        });
+
+        it('should pause a playing sound when context.paused is set, and carry on when set to false', async () =>
+        {
+            const instance = s.play() as IMediaInstance;
+
+            expect(await until(() => instance.progress > 0.1)).toBe(true);
+
+            sound.context.paused = true;
+
+            const { progress } = instance;
+
+            expect(await waits(instance, progress)).toBe(true);
+
+            sound.context.paused = false;
+
+            // No upper bound: under load Chromium can resume an <audio> element a few hundred ms past its pause
+            expect((await progressToEnd(instance))[0]).toBeGreaterThan(progress - 0.01);
         });
     });
 }
