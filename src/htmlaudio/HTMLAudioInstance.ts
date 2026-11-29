@@ -407,6 +407,7 @@ class HTMLAudioInstance extends EventEmitter implements IMediaInstance
         {
             // Remove the listeners
             source.onended = null;
+            source.onloadeddata = null;
 
             this._internalStop();
         }
