@@ -264,9 +264,12 @@ class WebAudioInstance extends EventEmitter implements IMediaInstance
                  */
                 this.emit('resumed');
 
+                // A tick can land after the end of a sprite and before `ended`: resume at the end, so it ends
+                const pastEnd = !this._loop && !!this._end && this._elapsed >= this._end;
+
                 // resume the playing with offset
                 this.play({
-                    start: this._elapsed % this._duration,
+                    start: pastEnd ? this._end! : this._elapsed % this._duration,
                     end: this._end,
                     speed: this._speed,
                     loop: this._loop,
@@ -316,7 +319,7 @@ class WebAudioInstance extends EventEmitter implements IMediaInstance
         if (end)
         {
             // eslint-disable-next-line no-console
-            console.assert(end > start!, 'End time is before start time');
+            console.assert(end >= start!, 'End time is before start time');
         }
         this._paused = false;
         this._internalStop();
@@ -354,6 +357,12 @@ class WebAudioInstance extends EventEmitter implements IMediaInstance
         else if (end)
         {
             this._source.start(0, start, end - start!);
+
+            // WebKit doesn't fire `ended` for a source with nothing to play
+            if (end === start)
+            {
+                this._source.stop(0);
+            }
         }
         else
         {
