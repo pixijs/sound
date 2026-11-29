@@ -136,6 +136,26 @@ for (const useLegacy of [false, true])
             expect(await lowestProgress(instance)).toBeGreaterThan(partStart);
         });
 
+        // In the same task as play(), so the stopped play's element loads after the instance is reused
+        const stops: Record<string, (first: IMediaInstance) => void> = {
+            'the instance': (first) => first.stop(),
+            'the sound': () => s.stop(),
+            'it with a single-instance play': () => { s.singleInstance = true; },
+        };
+
+        it.each(Object.entries(stops))('should play a pooled instance from the sprite start after stopping %s',
+            async (_name, stop) =>
+            {
+                const first = s.play() as IMediaInstance;
+
+                stop(first);
+
+                const instance = s.play('part') as IMediaInstance;
+
+                expect(instance).toBe(first);
+                expect(await lowestProgress(instance)).toBeGreaterThan(partStart);
+            });
+
         // WebAudio has no element to seek
         if (useLegacy)
         {
