@@ -19,7 +19,7 @@ class HTMLAudioContext extends EventEmitter implements IMediaContext
     public volume = 1;
 
     /** Current paused status */
-    public paused = false;
+    private _paused = false;
 
     /** Internal trigger when volume, mute or speed changes */
     public refresh(): void
@@ -31,6 +31,20 @@ class HTMLAudioContext extends EventEmitter implements IMediaContext
     public refreshPaused(): void
     {
         this.emit('refreshPaused');
+    }
+
+    /**
+     * Pauses or resumes all sounds, the same as `pauseAll()` and `resumeAll()`.
+     * @default false
+     */
+    public set paused(paused: boolean)
+    {
+        this._paused = paused;
+        this.refreshPaused();
+    }
+    public get paused(): boolean
+    {
+        return this._paused;
     }
 
     /**
@@ -78,7 +92,6 @@ class HTMLAudioContext extends EventEmitter implements IMediaContext
     public togglePause(): boolean
     {
         this.paused = !this.paused;
-        this.refreshPaused();
 
         return this.paused;
     }
