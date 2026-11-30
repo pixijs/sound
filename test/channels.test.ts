@@ -100,7 +100,7 @@ for (const useLegacy of [false, true])
 
         /** Whether nothing is sounding: the element is paused, or the source node is gone */
         const held = (instance: IMediaInstance): boolean => (useLegacy
-            ? (instance as any)._source.paused
+            ? ((instance as any)._source?.paused ?? true)
             : !(instance as any)._source);
 
         /** Whether progress changes within 500 ms. Not `>`, as a loop wraps, and polled, as the audio clock can stall */
@@ -124,9 +124,9 @@ for (const useLegacy of [false, true])
         {
             sound.resumeAll();
             sound.volumeAll = 1;
-            sounds.forEach((s) => s.destroy());
-            sounds.length = 0;
             sound.removeAll();
+            sounds.filter((s) => s.media).forEach((s) => s.destroy());
+            sounds.length = 0;
             sound.close();
             sound.init();
             sound.useLegacy = false;
@@ -427,6 +427,222 @@ for (const useLegacy of [false, true])
             sound.useLegacy = useLegacy;
             expect(sound.channel('music')).not.toBe(channel);
             expect(sound.channel('music').volume).toBe(1);
+        });
+
+        it('should stop every sound in the channel, registered or not, and nothing outside it', async () =>
+        {
+            const registered = await make({ channel: 'm' });
+            const bare = await make({ channel: 'm' });
+            const other = await make({ channel: 'o' });
+            const none = await make();
+
+            sound.add('registered', registered);
+            const a = play(registered, { loop: true });
+            const b = play(bare, { loop: true });
+            const c = play(other, { loop: true });
+            const d = play(none, { loop: true });
+
+            expect(sound.channel('m').stop()).toBe(sound.channel('m'));
+            expect(held(a)).toBe(true);
+            expect(held(b)).toBe(true);
+            expect(registered.instances.length + bare.instances.length).toBe(0);
+            expect(registered.isPlaying || bare.isPlaying).toBe(false);
+            expect(held(c)).toBe(false);
+            expect(held(d)).toBe(false);
+            expect(sound.channel('m').sounds.size).toBe(0);
+            expect(sound.channel('o').sounds.size).toBe(1);
+        });
+
+        it('should stop paused sounds, so nothing plays when they resume', async () =>
+        {
+            const first = await make({ channel: 'm' });
+            const second = await make({ channel: 'm' });
+            const third = await make({ channel: 'm' });
+
+            play(first, { loop: true });
+            first.pause();
+            play(second, { loop: true });
+            sound.channel('m').paused = true;
+            play(third, { loop: true });
+            sound.channel('m').stop();
+            sound.channel('m').paused = false;
+            first.resume();
+            expect(first.instances.length + second.instances.length + third.instances.length).toBe(0);
+            expect(sound.channel('m').isPlaying).toBe(false);
+        });
+
+        it('should report whether any sound in the channel is playing', async () =>
+        {
+            const channel = sound.channel('m');
+            const other = await make({ channel: 'm' });
+            const s = await make({ channel: 'm' });
+
+            expect(channel.isPlaying).toBe(false);
+            play(other, { loop: true });
+            const instance = play(s, { sprite: 'part' });
+
+            expect(channel.isPlaying).toBe(true);
+            channel.paused = true;
+            expect(channel.isPlaying).toBe(true);
+            channel.paused = false;
+            s.pause();
+            expect(channel.isPlaying).toBe(true);
+            other.pause();
+            expect(channel.isPlaying).toBe(false);
+            s.resume();
+            expect(channel.isPlaying).toBe(true);
+            expect(await until(() => !s.instances.length)).toBe(true);
+            expect(channel.isPlaying).toBe(false);
+            expect(channel.sounds.size).toBe(1);
+            expect(held(instance)).toBe(true);
+            other.destroy();
+            expect(channel.sounds.size).toBe(0);
+        });
+
+        it('should drop a sound from the channel on every path that ends it', async () =>
+        {
+            const channel = sound.channel('m');
+            const s = await make({ channel: 'm' });
+            const sizes: Record<string, number> = {};
+
+            play(s, { loop: true }).stop();
+            sizes.instanceStop = channel.sounds.size;
+            play(s, { loop: true });
+            s.stop();
+            sizes.soundStop = channel.sounds.size;
+            play(s, { loop: true, singleInstance: true });
+            play(s, { loop: true, singleInstance: true });
+            sizes.singleInstance = channel.sounds.size;
+            sound.add('s', s);
+            sound.stopAll();
+            sizes.stopAll = channel.sounds.size;
+            play(s, { loop: true });
+            sound.remove('s');
+            sizes.remove = channel.sounds.size;
+
+            const r = await make({ channel: 'm' });
+
+            sound.add('r', r);
+            play(r, { loop: true });
+            sound.removeAll();
+            sizes.removeAll = channel.sounds.size;
+
+            const d = await make({ channel: 'm' });
+
+            play(d, { loop: true });
+            d.destroy();
+            sizes.destroy = channel.sounds.size;
+
+            const e = await make({ channel: 'm' });
+
+            play(e, { loop: true });
+            channel.paused = true;
+            e.destroy();
+            sizes.destroyPaused = channel.sounds.size;
+            channel.paused = false;
+
+            const f = await make({ channel: 'm' });
+
+            sound.add('f', f);
+            play(f, { loop: true });
+            sound.close();
+            sizes.close = channel.sounds.size;
+            sound.init();
+            sound.useLegacy = useLegacy;
+
+            expect(sizes).toEqual({
+                instanceStop: 0,
+                soundStop: 0,
+                singleInstance: 1,
+                stopAll: 0,
+                remove: 0,
+                removeAll: 0,
+                destroy: 0,
+                destroyPaused: 0,
+                close: 0,
+            });
+        });
+
+        it('should leave a sound playing that a stop listener starts in the channel', async () =>
+        {
+            const a = await make({ channel: 'm' });
+            const b = await make({ channel: 'm' });
+            let replays = 0;
+            const again = (): void =>
+            {
+                if (++replays < 50)
+                {
+                    play(a, { loop: true }).once('stop', again);
+                }
+            };
+
+            play(a, { loop: true }).once('stop', () => play(b, { loop: true }));
+            play(a, { loop: true }).once('stop', again);
+            sound.channel('m').stop();
+            expect(replays).toBe(1);
+            expect(b.isPlaying).toBe(true);
+            expect(a.instances.length).toBe(1);
+            expect(sound.channel('m').isPlaying).toBe(true);
+        });
+
+        it('should stop the channel from a complete callback and an end listener', async () =>
+        {
+            const channel = sound.channel('m');
+            const s = await make({ channel: 'm' });
+            const t = await make({ channel: 'm' });
+            let done = false;
+
+            play(t, { loop: true });
+            play(s, {
+                sprite: 'part',
+                complete: () =>
+                {
+                    channel.stop();
+                    done = true;
+                },
+            });
+            expect(await until(() => done)).toBe(true);
+            expect(t.instances.length).toBe(0);
+            expect(channel.sounds.size).toBe(0);
+
+            play(t, { loop: true });
+            done = false;
+            play(s, { sprite: 'part' }).once('end', () =>
+            {
+                channel.stop();
+                done = true;
+            });
+            expect(await until(() => done)).toBe(true);
+            expect(t.instances.length + s.instances.length).toBe(0);
+            expect(channel.sounds.size).toBe(0);
+        });
+
+        it('should not stop a pooled instance reused outside the channel', async () =>
+        {
+            const s = await make({ channel: 'm' });
+            const n = await make();
+            const first = play(s, { loop: true });
+
+            s.stop();
+            const reused = play(n, { loop: true });
+
+            expect(reused).toBe(first);
+            sound.channel('m').stop();
+            expect(held(reused)).toBe(false);
+            expect(n.isPlaying).toBe(true);
+        });
+
+        it('should keep a sound in the channel while another of its instances plays', async () =>
+        {
+            const s = await make({ channel: 'm' });
+            const first = play(s, { loop: true });
+            const second = play(s, { loop: true });
+
+            first.stop();
+            expect(sound.channel('m').isPlaying).toBe(true);
+            sound.channel('m').stop();
+            expect(held(second)).toBe(true);
+            expect(s.instances.length).toBe(0);
         });
     });
 }

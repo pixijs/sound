@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+        <title>PixiJS Sound | Channels</title>
+        <meta name='viewport' content='width=device-width, initial-scale=1.0, user-scalable=no'>
+        <link href="https://fonts.googleapis.com/css?family=Roboto:300,400,700" rel="stylesheet">
+        <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.9.0/styles/monokai-sublime.min.css">
+        <link rel="stylesheet" href="css/range.css">
+        <link rel="stylesheet" href="css/examples.css?v=2">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.9.0/languages/javascript.min.js"></script>
+        <script src="https://pixijs.download/dev/pixi.min.js"></script>
+        <script src="../dist/pixi-sound.js"></script>
+    </head>
+    <body>
+        <div class="container-fluid frame">
+            <h1><img src="resources/logo.svg" class="logo" alt="PixiJS" />Sound <small>Channels</small></h1>
+            <nav class="navbar navbar-inverse">
+                <div class="container-fluid">
+                    <ul class="nav navbar-nav">
+                        <li><a href="index.html">Basics</a></li>
+                        <li><a href="sprites.html">Sprites</a></li>
+                        <li><a href="filters.html">Filters</a></li>
+                        <li class="active"><a href="channels.html">Channels</a></li>
+                        <li><a href="demo.html">Demo</a></li>
+                        <li><a href="../docs/index.html">API Docs</a></li>
+                    </ul>
+                    <ul class="nav navbar-nav navbar-right">
+                        <li><a class="github" href="https://github.com/pixijs/pixi-sound">
+                            <img src="resources/github.svg"> Github
+                        </a></li>
+                    </ul>
+                </div>
+            </nav>
+
+            <p>A channel is a named group of sounds, such as music or effects, with its own volume, mute, pause, stop and filters.
+            A sound joins a channel with the <code>channel</code> option. Filters need WebAudio.</p>
+
+            <div class="row">
+                <div class="col-sm-6" data-channel="music">
+                    <h3>Music <span class="label label-default status">stopped</span></h3>
+                    <button class="btn btn-danger" data-sound="music"><span class="glyphicon glyphicon-play"></span> Play</button>
+                    <button class="btn btn-default stop"><span class="glyphicon glyphicon-stop"></span> Stop</button>
+                    <div class="range-group">
+                        <label for="music-volume">Volume</label>
+                        <input id="music-volume" class="volume range" type="range" value="1" step="0.01" min="0" max="1" />
+                    </div>
+                    <label class="checkbox-inline"><input class="muted" type="checkbox"> Muted</label>
+                    <label class="checkbox-inline"><input class="paused" type="checkbox"> Paused</label>
+                    <label class="checkbox-inline"><input class="filter" type="checkbox"> TelephoneFilter</label>
+                </div>
+                <div class="col-sm-6" data-channel="sfx">
+                    <h3>Effects <span class="label label-default status">stopped</span></h3>
+                    <button class="btn btn-danger" data-sound="bird"><span class="glyphicon glyphicon-play"></span> Bird</button>
+                    <button class="btn btn-danger" data-sound="car"><span class="glyphicon glyphicon-play"></span> Car</button>
+                    <button class="btn btn-default stop"><span class="glyphicon glyphicon-stop"></span> Stop</button>
+                    <div class="range-group">
+                        <label for="sfx-volume">Volume</label>
+                        <input id="sfx-volume" class="volume range" type="range" value="1" step="0.01" min="0" max="1" />
+                    </div>
+                    <label class="checkbox-inline"><input class="muted" type="checkbox"> Muted</label>
+                    <label class="checkbox-inline"><input class="paused" type="checkbox"> Paused</label>
+                    <label class="checkbox-inline"><input class="filter" type="checkbox"> TelephoneFilter</label>
+                </div>
+            </div>
+
+            <h3>Code</h3>
+            <pre><code class="javascript">// A sound joins a channel by name
+PIXI.sound.add('music', { url: 'resources/musical.mp3', loop: true, channel: 'music' });
+PIXI.sound.add({ bird: 'resources/bird.mp3', car: 'resources/car.mp3' }, { channel: 'sfx' });
+
+// The channel is made the first time its name is used
+const music = PIXI.sound.channel('music');
+
+music.volume = 0.5;
+music.muted = true;
+music.paused = true;
+music.filters = [new PIXI.sound.filters.TelephoneFilter()];
+music.stop();
+console.log(music.isPlaying);</code></pre>
+        </div>
+        <script src="./client/channels.js"></script>
+    </body>
+</html>
