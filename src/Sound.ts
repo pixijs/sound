@@ -395,7 +395,10 @@ class Sound
         return this;
     }
 
-    /** Stops all the instances of this sound from playing. */
+    /**
+     * `true` to pause all the instances of this sound. A sound played while it's paused
+     * starts paused, and plays when it's resumed.
+     */
     public get paused(): boolean
     {
         return this._paused!;
@@ -690,7 +693,7 @@ class Sound
 
         this._instances.push(instance);
         this.channel?.sounds.add(this);
-        this.isPlaying = true;
+        this.isPlaying = !this._paused;
         instance.once('end', () =>
         {
             if (options.complete)
