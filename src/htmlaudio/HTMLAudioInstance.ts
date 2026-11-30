@@ -337,8 +337,9 @@ class HTMLAudioInstance extends EventEmitter implements IMediaInstance
             {
                 this._source.currentTime = start!;
                 this._source.onloadeddata = null;
-                this.emit('progress', start! / this._duration, this._duration);
+                // Before the event, so a listener that stops the instance removes it
                 Ticker.shared.add(this._onUpdate, this);
+                this.emit('progress', start! / this._duration, this._duration);
             }
         };
         this._source.onended = this._onComplete.bind(this);
@@ -374,7 +375,8 @@ class HTMLAudioInstance extends EventEmitter implements IMediaInstance
     private _onUpdate(): void
     {
         this.emit('progress', this.progress, this._duration);
-        if (this._source.currentTime >= this._end && !this._source.loop)
+        // A listener can stop the instance
+        if (this._source && this._source.currentTime >= this._end && !this._source.loop)
         {
             this._onComplete();
         }
