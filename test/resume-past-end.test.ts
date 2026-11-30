@@ -165,8 +165,7 @@ describe.each([false, true])('resume past the end (useLegacy: %s)', (useLegacy) 
             expect(s.instances).not.toContain(instance);
         });
 
-    // WebAudio only: HTML play() reads the context after `start`, so a listener that stops it there throws
-    it.skipIf(useLegacy)('should not throw when a listener stops a sprite resumed after its end', async () =>
+    it('should not throw when a listener stops a sprite resumed after its end', async () =>
     {
         const instance = s.play({ start: 0.3, end: 0.5 }) as IMediaInstance;
 

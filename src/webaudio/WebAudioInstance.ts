@@ -369,6 +369,9 @@ class WebAudioInstance extends EventEmitter implements IMediaInstance
             this._source.start(0, start);
         }
 
+        // Start handling internal ticks. Before the event, so a listener that stops the instance removes it
+        this.enableTicker(true);
+
         /**
          * The sound is started.
          * @event start
@@ -377,9 +380,6 @@ class WebAudioInstance extends EventEmitter implements IMediaInstance
 
         // Do an update for the initial progress
         this._update(true);
-
-        // Start handling internal ticks
-        this.enableTicker(true);
     }
 
     /** Start the update progress. */
