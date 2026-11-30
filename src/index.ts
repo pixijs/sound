@@ -12,6 +12,7 @@ export * from './filters/Filter';
 export * from './interfaces';
 export * from './Sound';
 export * from './soundAsset';
+export * from './SoundChannel';
 export * from './SoundLibrary';
 export * from './SoundSprite';
 export {

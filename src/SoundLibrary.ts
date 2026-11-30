@@ -3,6 +3,7 @@ import { HTMLAudioContext } from './htmlaudio/HTMLAudioContext';
 import { type IMediaContext } from './interfaces/IMediaContext';
 import { type IMediaInstance } from './interfaces/IMediaInstance';
 import { type CompleteCallback, type Options, type PlayOptions, Sound } from './Sound';
+import { SoundChannel } from './SoundChannel';
 import { withoutUndefined } from './utils/withoutUndefined';
 import { WebAudioContext } from './webaudio/WebAudioContext';
 
@@ -39,6 +40,9 @@ class SoundLibrary
     /** The map of all sounds by alias. */
     private _sounds!: SoundMap;
 
+    /** The channels by name. */
+    private _channels!: Record<string, SoundChannel>;
+
     constructor()
     {
         this.init();
@@ -58,9 +62,25 @@ class SoundLibrary
         }
         this._htmlAudioContext = new HTMLAudioContext();
         this._sounds = {};
+        this._channels = Object.create(null);
         this.useLegacy = !this.supported;
 
         return this;
+    }
+
+    /**
+     * Get a channel by name, creating it the first time the name is used.
+     * @param name - Name of the channel, as given in a sound's `channel` option.
+     * @example
+     * import { sound } from '@pixi/sound';
+     * sound.add('theme', { url: 'theme.mp3', channel: 'music' });
+     * sound.channel('music').volume = 0.5;
+     */
+    public channel(name: string): SoundChannel
+    {
+        this._channels[name] ??= new SoundChannel();
+
+        return this._channels[name];
     }
 
     /**

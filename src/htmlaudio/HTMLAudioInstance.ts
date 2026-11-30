@@ -217,22 +217,24 @@ class HTMLAudioInstance extends EventEmitter implements IMediaInstance
         // Update the volume
         const globalVolume = global.volume * (global.muted ? 0 : 1);
         const soundVolume = sound.volume * (sound.muted ? 0 : 1);
+        const channel = sound.channel;
+        const channelVolume = channel ? channel.volume * (channel.muted ? 0 : 1) : 1;
         const instanceVolume = this._volume * (this._muted ? 0 : 1);
 
-        this._source.volume = instanceVolume * globalVolume * soundVolume;
+        this._source.volume = instanceVolume * soundVolume * channelVolume * globalVolume;
 
         // Update the speed
         this._source.playbackRate = this._speed * global.speed * sound.speed;
     }
 
-    /** Handle changes in paused state, either globally or sound or instance */
+    /** Handle changes in paused state, from the instance, sound, channel or global */
     public refreshPaused(): void
     {
         const global = this._media.context;
         const sound = this._media.parent;
 
         // Handle the paused state, these can be undefined
-        const pausedReal = !!(this._paused || sound.paused || global.paused);
+        const pausedReal = !!(this._paused || sound.paused || sound.channel?.paused || global.paused);
 
         if (pausedReal !== this._pausedReal)
         {
@@ -353,8 +355,8 @@ class HTMLAudioInstance extends EventEmitter implements IMediaInstance
         });
 
         // There's no AudioContext to suspend, so a play during pauseAll() waits here for resumeAll(),
-        // which reads the position back from the element
-        if (this._media.context.paused)
+        // which reads the position back from the element. A play into a paused channel waits the same way
+        if (this._media.context.paused || this._media.parent.channel?.paused)
         {
             this._pausedReal = true;
             this._internalStop();
