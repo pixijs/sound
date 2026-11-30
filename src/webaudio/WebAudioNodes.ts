@@ -52,8 +52,9 @@ class WebAudioNodes extends Filterable
 
     /**
      * @param context - The audio context.
+     * @param destination - The node the output connects to: the sound's channel, or the context.
      */
-    constructor(context: WebAudioContext)
+    constructor(context: WebAudioContext, destination: AudioNode = context.destination)
     {
         const audioContext: AudioContext = context.audioContext;
 
@@ -63,7 +64,7 @@ class WebAudioNodes extends Filterable
 
         bufferSource.connect(analyser);
         analyser.connect(gain);
-        gain.connect(context.destination);
+        gain.connect(destination);
 
         super(analyser, gain);
 

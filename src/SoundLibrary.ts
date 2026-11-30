@@ -80,7 +80,7 @@ class SoundLibrary
      */
     public channel(name: string): SoundChannel
     {
-        this._channels[name] ??= new SoundChannel();
+        this._channels[name] ??= new SoundChannel(this._webAudioContext);
 
         return this._channels[name];
     }
