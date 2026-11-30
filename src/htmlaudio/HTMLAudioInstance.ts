@@ -355,8 +355,10 @@ class HTMLAudioInstance extends EventEmitter implements IMediaInstance
         });
 
         // There's no AudioContext to suspend, so a play during pauseAll() waits here for resumeAll(),
-        // which reads the position back from the element. A play into a paused channel waits the same way
-        if (this._media.context.paused || this._media.parent.channel?.paused)
+        // which reads the position back from the element. A play into a paused sound or channel waits the same way
+        const sound = this._media.parent;
+
+        if (this._media.context.paused || sound.paused || sound.channel?.paused)
         {
             this._pausedReal = true;
             this._internalStop();

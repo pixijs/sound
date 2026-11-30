@@ -294,16 +294,12 @@ for (const useLegacy of [false, true])
             expect(values[0]).toBeLessThan(0.65);
         });
 
-        it('should play a paused sound or a play into another channel as before', async () =>
+        it('should play a play into another channel as before', async () =>
         {
-            const bare = await make();
             const inside = await make({ channel: 'one' });
 
-            bare.pause();
-            inside.pause();
             sound.channel('two').paused = true;
 
-            expect(held(play(bare))).toBe(false);
             expect(held(play(inside))).toBe(false);
         });
 

@@ -375,9 +375,11 @@ class WebAudioInstance extends EventEmitter implements IMediaInstance
         // Start handling internal ticks. Before the event, so a listener that stops the instance removes it
         this.enableTicker(true);
 
-        // A play into a paused channel is held. The source stops in the task it started in, so nothing
+        // A play into a paused sound or channel is held. The source stops in the task it started in, so nothing
         // is heard, and a resume plays from this start
-        if (this._media.parent.channel?.paused)
+        const sound = this._media.parent;
+
+        if (sound.paused || sound.channel?.paused)
         {
             this._progress = start! / duration;
             this._pausedReal = true;
