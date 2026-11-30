@@ -179,7 +179,9 @@ class Sound
     public isLoaded: boolean;
 
     /**
-     * `true` if the sound is currently being played.
+     * `true` while the sound has instances and isn't paused with `pause()` or `paused`.
+     * A paused channel, `pauseAll()` or the page losing focus holds the sound without changing it.
+     * It's `false` once the sound is destroyed.
      * @default false
      * @readonly
      */
@@ -380,7 +382,6 @@ class Sound
     /** Stops all the instances of this sound from playing. */
     public pause(): this
     {
-        this.isPlaying = false;
         this.paused = true;
 
         return this;
@@ -389,7 +390,6 @@ class Sound
     /** Resuming all the instances of this sound from playing */
     public resume(): this
     {
-        this.isPlaying = this._instances.length > 0;
         this.paused = false;
 
         return this;
@@ -403,6 +403,7 @@ class Sound
     public set paused(paused: boolean)
     {
         this._paused = paused;
+        this.isPlaying = !paused && this._instances.length > 0;
         this.refreshPaused();
     }
 
@@ -474,6 +475,7 @@ class Sound
     {
         this.channel?.sounds.delete(this);
         this._removeInstances();
+        this.isPlaying = false;
         this.removeSprites();
         this.media.destroy();
         this.media = null!;
@@ -855,7 +857,7 @@ class Sound
             {
                 this._instances.splice(index, 1);
             }
-            this.isPlaying = this._instances.length > 0;
+            this.isPlaying = !this._paused && this._instances.length > 0;
             if (!this._instances.length)
             {
                 this.channel?.sounds.delete(this);
