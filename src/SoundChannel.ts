@@ -1,14 +1,60 @@
+import { Filterable } from './Filterable';
+import { type Filter } from './filters/Filter';
 import { getInstance } from './instance';
+import { type WebAudioContext } from './webaudio/WebAudioContext';
 
 /**
- * A named group of sounds with its own volume, mute and pause, applied on top of each
- * sound's own settings and under the global ones. Get one with `sound.channel(name)`.
+ * A named group of sounds with its own volume, mute, pause and (WebAudio only) filters, applied
+ * on top of each sound's own settings and under the global ones. Get one with `sound.channel(name)`.
  */
 class SoundChannel
 {
     private _volume = 1;
     private _muted = false;
     private _paused = false;
+
+    /** The filter chain between the channel's WebAudio sounds and the global filters, if WebAudio is supported */
+    private _nodes: Filterable | undefined;
+
+    /** @param context - The WebAudio context, if WebAudio is supported */
+    constructor(context?: WebAudioContext)
+    {
+        if (context)
+        {
+            const input = context.audioContext.createGain();
+
+            input.connect(context.destination);
+            this._nodes = new Filterable(input, context.destination);
+        }
+    }
+
+    /**
+     * The node the channel's WebAudio sounds connect to.
+     * @ignore
+     */
+    public get destination(): AudioNode | undefined
+    {
+        return this._nodes?.destination;
+    }
+
+    /**
+     * Filters applied to every sound in the channel, after each sound's own filters and before
+     * `sound.filtersAll`. **Only supported with WebAudio.**
+     */
+    public get filters(): Filter[]
+    {
+        return getInstance().useLegacy ? [] : this._nodes!.filters;
+    }
+    public set filters(filters: Filter[])
+    {
+        if (getInstance().useLegacy)
+        {
+            console.warn('HTML Audio does not support filters');
+
+            return;
+        }
+        this._nodes!.filters = filters;
+    }
 
     /** Volume of the channel, from 0 to 1. Multiplied with the sound's and the global volume. */
     public get volume(): number

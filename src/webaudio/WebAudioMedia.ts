@@ -60,7 +60,7 @@ class WebAudioMedia implements IMedia
     public init(parent: Sound): void
     {
         this.parent = parent;
-        this._nodes = new WebAudioNodes(this.context);
+        this._nodes = new WebAudioNodes(this.context, parent.channel?.destination);
         this._source = this._nodes.bufferSource;
         this.source = parent.options.source as ArrayBuffer | AudioBuffer;
     }
