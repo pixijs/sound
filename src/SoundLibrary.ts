@@ -576,12 +576,19 @@ class SoundLibrary
 
     /**
      * Closes the sound library. This will release/destroy
-     * the AudioContext(s). Can be used safely if you want to
+     * the AudioContext(s). Sounds that aren't in the library are paused, and can
+     * still be stopped or destroyed. Playing them again isn't supported, even after
+     * `init()`: create them again. Can be used safely if you want to
      * initialize the sound library later. Use `init` method.
      */
     public close(): this
     {
         this.removeAll();
+        // Sounds not in the library keep their instances: hold them, so nothing keeps playing after close
+        if (this._context)
+        {
+            this.pauseAll();
+        }
         this._sounds = null!;
         if (this._webAudioContext)
         {
