@@ -11,8 +11,10 @@ type SoundSourceMap = Record<string, Options | string | ArrayBuffer | AudioBuffe
 type SoundMap = Record<string, Sound>;
 
 /**
- * Manages the playback of sounds. This is the main class for PixiJS Sound. If you're
- * using the browser-based bundled this is `PIXI.sound`. Otherwise, you can do this:
+ * Manages the playback of sounds. This is the main class for PixiJS Sound. Only the
+ * exported `sound` instance is supported: sounds and filters always use the audio context
+ * of `sound`, so a second `SoundLibrary` isn't independent of it. If you're using the
+ * browser-based bundled this is `PIXI.sound`. Otherwise, you can do this:
  * @example
  * import { sound } from '@pixi/sound';
  *
