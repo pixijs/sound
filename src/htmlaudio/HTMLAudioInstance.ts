@@ -351,12 +351,6 @@ class HTMLAudioInstance extends EventEmitter implements IMediaInstance
             }
         });
 
-        /**
-         * The sound is started.
-         * @event start
-         */
-        this.emit('start');
-
         // There's no AudioContext to suspend, so a play during pauseAll() waits here for resumeAll(),
         // which reads the position back from the element
         if (this._media.context.paused)
@@ -364,6 +358,13 @@ class HTMLAudioInstance extends EventEmitter implements IMediaInstance
             this._pausedReal = true;
             this._internalStop();
         }
+
+        // Last, as a listener can stop the instance, which resets it for the pool
+        /**
+         * The sound is started.
+         * @event start
+         */
+        this.emit('start');
     }
 
     /**
