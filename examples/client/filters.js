@@ -41,7 +41,6 @@ try
 }
 catch
 {
-    // not support in IE 9
     // Sortable not supported in this browser
 }
 
@@ -84,7 +83,8 @@ function refresh()
         }
     }
 
-    let buffer = 'const sound = PIXI.sound.add(\'music\', \'resources/musical.mp3\');\n';
+    let buffer = 'const sound = PIXI.sound.add(\'music\', '
+        + '{ url: \'resources/musical.mp3\', singleInstance: true, loop: true });\n';
     const inserts = [];
 
     sound.filters = allFilters.sort(function (a, b)

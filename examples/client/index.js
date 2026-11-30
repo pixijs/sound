@@ -7,7 +7,6 @@ const autorun = $$('code[data-autorun]');
 
 for (let j = 0; j < autorun.length; j++)
 {
-    // tslint:disable-next-line no-eval
     eval(autorun[j].innerHTML);
 }
 
@@ -35,10 +34,11 @@ for (let i = 0; i < buttons.length; i++)
     button.addEventListener('click', function ()
     {
         PIXI.sound.stopAll();
-        PIXI.Assets.cache.reset();
+        PIXI.sound.removeAll();
+        PIXI.Assets.reset();
         const beforecodeContent = this.getAttribute('data-beforecodeContent');
         let codeContent = this.getAttribute('data-codeContent');
-        const id = code.substr(1, code.length);
+        const id = code.slice(1);
         const textarea = $(`[data-id="${id}"]`);
 
         if (textarea)
@@ -47,10 +47,8 @@ for (let i = 0; i < buttons.length; i++)
         }
         if (beforecodeContent)
         {
-            // tslint:disable-next-line no-eval
             eval(beforecodeContent);
         }
-        // tslint:disable-next-line no-eval
         eval(`(async () => {${decodeHTMLEntities(codeContent)}})()`);
     });
 }
