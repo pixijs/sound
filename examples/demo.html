@@ -11,7 +11,7 @@
         <link rel="stylesheet" href="css/range.css">
         <link rel="stylesheet" href="css/examples.css?v=2">
         <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.9.0/languages/javascript.min.js"></script>
-        <script src="https://pixijs.download/dev/pixi.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/pixi.js@8/dist/pixi.min.js"></script>
         <script src="../dist/pixi-sound.js"></script>
     </head>
     <body ontouchstart="">
@@ -28,7 +28,7 @@
                         <li><a href="../docs/index.html">API Docs</a></li>
                     </ul>
                     <ul class="nav navbar-nav navbar-right">
-                        <li><a class="github" href="https://github.com/pixijs/pixi-sound">
+                        <li><a class="github" href="https://github.com/pixijs/sound">
                             <img src="resources/github.svg"> Github
                         </a></li>
                     </ul>
@@ -147,7 +147,7 @@
                     </div>
                 </div>
             </div>
-        <pre><code type="javascript">// List of files to load
+        <pre><code class="javascript">// List of files to load
 const manifest = [
     { alias: 'loop1', src: 'resources/loops/loop1.{opus,mp3}' },
     { alias: 'loop2', src: 'resources/loops/loop2.{opus,mp3}' },
@@ -218,10 +218,17 @@ document.querySelector('#volume').addEventListener('input', function() {
     );
 });
 
+// Handle global speed changes
+document.querySelector('#speed').addEventListener('input', function() {
+    PIXI.sound.speedAll = Math.max(0,
+        Math.min(1, parseFloat(this.value))
+    );
+});
+
 // Handle stop all button
 document.querySelector("#stop").addEventListener('click', function() {
     PIXI.sound.stopAll();
-    const plays = $$('button[data-sound]');
+    const plays = document.querySelectorAll('button[data-sound]');
     for (let i = 0; i < plays.length; i++) {
         const button = plays[i];
         if (button.dataset.playing === "1") {
@@ -246,13 +253,5 @@ document.querySelector("#muted").addEventListener('click', function() {
 });</code></pre>
         </div>
         <script src="./client/demo.js"></script>
-        <script>
-            (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
-            (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
-            m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
-            })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
-            ga('create', 'UA-103772589-1', 'auto');
-            ga('send', 'pageview');
-        </script>
     </body>
 </html>
