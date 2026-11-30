@@ -3,6 +3,7 @@ import { type Filter } from './filters/Filter';
 import { HTMLAudioMedia } from './htmlaudio/HTMLAudioMedia';
 import { getInstance } from './instance';
 import { type IMedia, type IMediaContext, type IMediaInstance } from './interfaces';
+import { type SoundChannel } from './SoundChannel';
 import { SoundSprite, type SoundSpriteData, type SoundSprites } from './SoundSprite';
 import { extensions, supported } from './utils/supported';
 import { withoutUndefined } from './utils/withoutUndefined';
@@ -18,6 +19,10 @@ interface Options
      * @default false
      */
     autoPlay?: boolean;
+    /**
+     * Name of the channel the sound belongs to. See {@link SoundLibrary#channel}. Can't be changed later.
+     */
+    channel?: string;
     /**
      * `true` to disallow playing multiple layered instances at once.
      * @default false
@@ -214,6 +219,12 @@ class Sound
     /** The audio source */
     public media: IMedia;
 
+    /**
+     * The sound's channel, if it was created with one.
+     * @readonly
+     */
+    public readonly channel?: SoundChannel;
+
     /** The play calls, after the first one, that are waiting for the sound to load. */
     private _preloadQueue: PendingPlay[] | null;
 
@@ -305,6 +316,7 @@ class Sound
     {
         this.media = media;
         this.options = options;
+        this.channel = options.channel ? getInstance().channel(options.channel) : undefined;
         this._instances = [];
         this._sprites = {};
 
