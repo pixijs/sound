@@ -1,6 +1,7 @@
 import { Filterable } from './Filterable';
 import { type Filter } from './filters/Filter';
 import { getInstance } from './instance';
+import { type Sound } from './Sound';
 import { type WebAudioContext } from './webaudio/WebAudioContext';
 
 /**
@@ -12,6 +13,12 @@ class SoundChannel
     private _volume = 1;
     private _muted = false;
     private _paused = false;
+
+    /**
+     * The channel's sounds that have instances, playing or paused.
+     * @ignore
+     */
+    public readonly sounds = new Set<Sound>();
 
     /** The filter chain between the channel's WebAudio sounds and the global filters, if WebAudio is supported */
     private _nodes: Filterable | undefined;
@@ -91,6 +98,29 @@ class SoundChannel
     {
         this._paused = paused;
         getInstance().context.refreshPaused();
+    }
+
+    /**
+     * `true` if any sound in the channel is playing, also while the channel is paused.
+     * A sound stops counting once it's paused with `pause()`.
+     */
+    public get isPlaying(): boolean
+    {
+        return [...this.sounds].some((sound) => sound.isPlaying);
+    }
+
+    /**
+     * Stops every sound in the channel, paused ones too, including sounds never added to the library.
+     * @return Instance for chaining.
+     */
+    public stop(): this
+    {
+        for (const sound of [...this.sounds])
+        {
+            sound.stop();
+        }
+
+        return this;
     }
 }
 

@@ -21,6 +21,7 @@ interface Options
     autoPlay?: boolean;
     /**
      * Name of the channel the sound belongs to. See {@link SoundLibrary#channel}. Can't be changed later.
+     * An empty name means no channel.
      */
     channel?: string;
     /**
@@ -471,6 +472,7 @@ class Sound
     /** Destructor, safer to use `SoundLibrary.remove(alias)` to remove this sound. */
     public destroy(): void
     {
+        this.channel?.sounds.delete(this);
         this._removeInstances();
         this.removeSprites();
         this.media.destroy();
@@ -685,6 +687,7 @@ class Sound
         const instance = this._createInstance();
 
         this._instances.push(instance);
+        this.channel?.sounds.add(this);
         this.isPlaying = true;
         instance.once('end', () =>
         {
@@ -853,6 +856,10 @@ class Sound
                 this._instances.splice(index, 1);
             }
             this.isPlaying = this._instances.length > 0;
+            if (!this._instances.length)
+            {
+                this.channel?.sounds.delete(this);
+            }
         }
         this._poolInstance(instance);
     }

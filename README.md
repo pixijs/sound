@@ -83,6 +83,29 @@ await Assets.load('sfx');
 sound.play('sfx', 'coin');
 ```
 
+### Channels
+
+Channels need v6.1.0 or later.
+
+A channel is a named group of sounds, such as music or effects, with its own volume, mute, pause and filters. A sound joins a channel by name in its options, and `sound.channel(name)` returns the channel, creating it the first time the name is used:
+
+```typescript
+import { sound, filters } from '@pixi/sound';
+
+sound.add('theme', { url: 'theme.mp3', channel: 'music' });
+
+const music = sound.channel('music');
+
+music.volume = 0.5;
+music.muted = true;
+music.paused = true; // a sound played into a paused channel starts paused
+music.filters = [new filters.TelephoneFilter()]; // WebAudio only
+music.stop(); // stops every sound in the channel
+music.isPlaying; // true if any sound in the channel is playing, also while the channel is paused
+```
+
+The channel's volume is multiplied with the sound's and the global volume. `volumeAll`, `muteAll` and `pauseAll` don't change a channel's settings.
+
 ### Browser Usage
 
 If you're using a `<script>` element to import `@pixi/sound` into your project, then the SoundLibrary object is `PIXI.sound` global. In the browser bundle, the named exports are also available on that global, which is why the [examples](https://pixijs.io/sound/examples/index.html) use `PIXI.sound.Sound` and `PIXI.sound.filters`.
@@ -130,6 +153,7 @@ document.addEventListener('keydown', () =>
 * [Basics](https://pixijs.io/sound/examples/index.html)
 * [Sprites](https://pixijs.io/sound/examples/sprites.html)
 * [Filters](https://pixijs.io/sound/examples/filters.html)
+* [Channels](https://pixijs.io/sound/examples/channels.html)
 * [Demo](https://pixijs.io/sound/examples/demo.html)
 * [API Documentation](https://pixijs.io/sound/docs/index.html)
 
