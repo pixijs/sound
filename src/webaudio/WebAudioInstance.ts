@@ -178,7 +178,8 @@ class WebAudioInstance extends EventEmitter implements IMediaInstance
         {
             this._filters?.filter((filter) => filter).forEach((filter) => filter.disconnect());
             this._filters = null;
-            // Reconnect direct path
+            // Reconnect the direct path, unhooking the old first filter
+            this._source!.disconnect();
             this._source!.connect(this._gain);
         }
         this._filters = filters?.length ? filters.slice(0) : null;

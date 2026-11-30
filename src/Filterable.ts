@@ -49,7 +49,8 @@ class Filterable
                 }
             });
             this._filters = null;
-            // Reconnect direct path
+            // Reconnect the direct path, unhooking the old first filter
+            this._input.disconnect();
             this._input.connect(this._output);
         }
 
