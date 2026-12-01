@@ -3,7 +3,8 @@ import { type WebAudioContext } from '../webaudio/WebAudioContext';
 import { WebAudioMedia } from '../webaudio/WebAudioMedia';
 
 /**
- * Create a new sound for a sine wave-based tone.  **Only supported with WebAudio**
+ * Create a new sound for a sine wave-based tone at full scale (peaks at 1); use `volume` to make it quieter.
+ * **Only supported with WebAudio**
  * @memberof utils
  * @param hertz - Frequency of sound.
  * @param seconds - Duration of sound in seconds.
@@ -26,7 +27,6 @@ function sineTone(hertz = 200, seconds = 1): Sound
     // set default value
     const nChannels = 1;
     const sampleRate = 48000;
-    const amplitude = 2;
 
     // create the buffer
     const buffer = context.audioContext.createBuffer(
@@ -42,7 +42,7 @@ function sineTone(hertz = 200, seconds = 1): Sound
         const time = i / buffer.sampleRate;
         const angle = hertz * time * 2 * Math.PI;
 
-        fArray[i] = Math.sin(angle) * amplitude;
+        fArray[i] = Math.sin(angle);
     }
 
     // set the buffer
