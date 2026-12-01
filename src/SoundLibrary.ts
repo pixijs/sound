@@ -256,15 +256,19 @@ class SoundLibrary
      * The output fades out first, so sounds pause a little over a tenth of a second after the blur.
      * However, if you're running content within an iframe, this may be undesirable
      * and you should disable (set to `true`) this behavior.
+     * When WebAudio isn't supported, nothing auto-pauses, so it reads `true` and setting it does nothing.
      * @default false
      */
     public get disableAutoPause(): boolean
     {
-        return !this._webAudioContext!.autoPause;
+        return !this._webAudioContext?.autoPause;
     }
     public set disableAutoPause(autoPause: boolean)
     {
-        this._webAudioContext!.autoPause = !autoPause;
+        if (this._webAudioContext)
+        {
+            this._webAudioContext.autoPause = !autoPause;
+        }
     }
 
     /**
