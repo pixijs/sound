@@ -339,13 +339,18 @@ function suite(useLegacy = false): void
             {
                 const s = utils.sineTone(200, 0.1);
                 const completed = deferred();
+                const samples = (s.media as webaudio.WebAudioMedia).buffer.getChannelData(0);
+                const peak = samples.reduce((max, sample) => Math.max(max, Math.abs(sample)), 0);
+
+                expect(peak).toBeGreaterThan(0.99);
+                expect(peak).toBeLessThanOrEqual(1);
 
                 s.volume = 0;
                 s.play(() =>
                 {
                     completed.resolve();
                 });
-                expect(s.isPlaying);
+                expect(s.isPlaying).toBe(true);
                 await completed.promise;
             });
         }
