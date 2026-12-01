@@ -27,7 +27,11 @@ function playOnce(url: string, callback?: (err?: Error) => void): string
             if (err)
             {
                 console.error(err);
-                getInstance().remove(alias);
+                // Already gone if the sound was removed, or the library closed, while loading
+                if (getInstance().context && getInstance().exists(alias))
+                {
+                    getInstance().remove(alias);
+                }
                 if (callback)
                 {
                     callback(err);

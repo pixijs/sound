@@ -1,4 +1,4 @@
-import { htmlaudio, Sound, sound, webaudio } from '../src';
+import { htmlaudio, Sound, sound, utils, webaudio } from '../src';
 
 import type { MockInstance } from 'vitest';
 
@@ -94,6 +94,74 @@ for (const useLegacy of [false, true])
             expect(sound.duration(alias)).toBeGreaterThan(0);
             expect(failedAsserts()).toBe(0);
             sound.speed(alias, 1);
+        });
+    });
+}
+
+for (const useLegacy of [false, true])
+{
+    describe(`playOnce removed while loading (${useLegacy ? 'htmlaudio' : 'webaudio'})`, () =>
+    {
+        let assert: MockInstance;
+        let error: MockInstance;
+        const failedAsserts = (): number => assert.mock.calls.filter(([ok]) => !ok).length;
+
+        beforeEach(() =>
+        {
+            sound.useLegacy = useLegacy;
+            (Sound as any)._pool.length = 0;
+            assert = vi.spyOn(console, 'assert').mockImplementation(() => undefined);
+            error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+        });
+
+        afterEach(() =>
+        {
+            assert.mockRestore();
+            error.mockRestore();
+            if (!sound.context)
+            {
+                sound.init();
+            }
+            sound.removeAll();
+            (Sound as any)._pool.length = 0;
+        });
+
+        it('should not assert when the sound was removed while loading', async () =>
+        {
+            const err = await new Promise((resolve) =>
+            {
+                utils.playOnce('/test/resources/alert-12.mp3', resolve);
+                sound.removeAll();
+            });
+
+            expect(err).toBeInstanceOf(Error);
+            expect(error).toHaveBeenCalledTimes(1);
+            expect(failedAsserts()).toBe(0);
+        });
+
+        it('should report the load error when the library closes while loading', async () =>
+        {
+            const err = await new Promise((resolve) =>
+            {
+                utils.playOnce('/test/resources/alert-12.mp3', resolve);
+                sound.close();
+            });
+
+            expect(err).toBeInstanceOf(Error);
+            expect(error).toHaveBeenCalledTimes(1);
+        });
+
+        it('should remove the alias when the file fails to load', async () =>
+        {
+            let alias = '';
+            const err = await new Promise((resolve) =>
+            {
+                alias = utils.playOnce('/test/resources/missing.mp3', resolve);
+            });
+
+            expect(err).toBeInstanceOf(Error);
+            expect(sound.exists(alias)).toBe(false);
+            expect(failedAsserts()).toBe(0);
         });
     });
 }
