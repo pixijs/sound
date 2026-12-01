@@ -458,6 +458,40 @@ function suite(useLegacy = false): void
             await loaded.promise;
         });
 
+        it.each(['remove', 'destroy'])('should %s a sound inside its complete callback', async (how) =>
+        {
+            const errors: unknown[] = [];
+            const onError = (event: ErrorEvent): number => errors.push(event.error);
+            const completed = deferred();
+            const options = {
+                url: manifest.silence,
+                preload: true,
+                loaded: completed.guard((_err: Error | null, loaded?: Sound) =>
+                {
+                    loaded!.play(() =>
+                    {
+                        if (how === 'remove')
+                        {
+                            sound.remove('complete');
+                        }
+                        else
+                        {
+                            loaded!.destroy();
+                        }
+                        completed.resolve();
+                    });
+                }),
+            };
+            // A sound made with Sound.from isn't in the library, so the clean up can't destroy it twice
+            const s = how === 'remove' ? sound.add('complete', options) : Sound.from(options);
+
+            window.addEventListener('error', onError);
+            await completed.promise;
+            window.removeEventListener('error', onError);
+            expect(errors).toEqual([]);
+            expect(s.media).toBeNull();
+        });
+
         it('should apply filters for sound instance', async () =>
         {
             const loaded = deferred();

@@ -8,6 +8,8 @@ import { SoundSprite, type SoundSpriteData, type SoundSprites } from './SoundSpr
 import { extensions, supported } from './utils/supported';
 import { withoutUndefined } from './utils/withoutUndefined';
 import { WebAudioMedia } from './webaudio/WebAudioMedia';
+import { WebAudioStreamInstance } from './webaudio/WebAudioStreamInstance';
+import { WebAudioStreamMedia } from './webaudio/WebAudioStreamMedia';
 
 /**
  * Options to use for creating sounds.
@@ -29,6 +31,20 @@ interface Options
      * @default false
      */
     singleInstance?: boolean;
+    /**
+     * `true` to start playing while the file downloads, for long sounds such as music. It plays
+     * through an `<audio>` element connected to WebAudio, instead of downloading and decoding the
+     * whole file first, so it counts as loaded once the browser can play it through.
+     * Volume, mute, speed, loop, pause, sound and channel filters and `filtersAll` still apply.
+     * It plays one instance at a time (`play()` restarts it), plays to the end of the file
+     * (`end` and play `filters` are ignored, so a sprite plays from its start to the end of the file),
+     * and limits speed to 0.0625–16 (Firefox is silent outside 0.125–8). `start` needs a server that
+     * supports range requests, and a file on another origin needs CORS headers. It needs a `url` or
+     * an `<audio>` `source`: an `ArrayBuffer` or `AudioBuffer` `source` is played as usual, with a
+     * warning. No effect with `useLegacy`.
+     * @default false
+     */
+    streaming?: boolean;
     /**
      * The amount of volume 1 = 100%.
      * @default 1
@@ -292,6 +308,7 @@ class Sound
         options = {
             autoPlay: false,
             singleInstance: false,
+            streaming: false,
             url: null,
             source: null,
             preload: false,
@@ -304,9 +321,23 @@ class Sound
 
         Object.freeze(options);
 
-        const media: IMedia = getInstance().useLegacy
-            ? new HTMLAudioMedia()
-            : new WebAudioMedia();
+        let media: IMedia;
+
+        if (getInstance().useLegacy)
+        {
+            media = new HTMLAudioMedia();
+        }
+        else
+        {
+            // An ArrayBuffer or AudioBuffer is already in memory, so there's nothing to stream
+            const streaming = options.streaming && (!options.source || options.source instanceof HTMLAudioElement);
+
+            if (options.streaming && !streaming)
+            {
+                console.warn('streaming can\'t use an ArrayBuffer or AudioBuffer source, so this sound plays without it');
+            }
+            media = streaming ? new WebAudioStreamMedia() : new WebAudioMedia();
+        }
 
         return new Sound(media, options);
     }
@@ -683,8 +714,8 @@ class Sound
             });
         }
 
-        // Stop all sounds
-        if (this.singleInstance || options.singleInstance)
+        // Stop all sounds. A streaming sound has one element, so it plays one instance at a time
+        if (this.singleInstance || options.singleInstance || this.media instanceof WebAudioStreamMedia)
         {
             this._removeInstances();
         }
@@ -873,7 +904,7 @@ class Sound
     /** Create a new instance. */
     private _createInstance(): IMediaInstance
     {
-        if (Sound._pool.length > 0)
+        if (!(this.media instanceof WebAudioStreamMedia) && Sound._pool.length > 0)
         {
             const instance: IMediaInstance = Sound._pool.pop()!;
 
@@ -893,7 +924,7 @@ class Sound
     {
         instance.destroy();
         // Add it if it isn't already added
-        if (Sound._pool.indexOf(instance) < 0)
+        if (!(instance instanceof WebAudioStreamInstance) && Sound._pool.indexOf(instance) < 0)
         {
             Sound._pool.push(instance);
         }

@@ -1,9 +1,9 @@
 import { Ticker } from 'pixi.js';
-import { type IMediaInstance, Sound, sound } from '../src';
+import { type IMediaInstance, Sound, sound, type webaudio } from '../src';
 
 const alert = '/test/resources/alert-7.mp3';
 
-function load(channel?: string): Promise<Sound>
+function load(channel?: string, streaming = false): Promise<Sound>
 {
     return new Promise<Sound>((resolve, reject) =>
     {
@@ -11,14 +11,17 @@ function load(channel?: string): Promise<Sound>
             url: alert,
             preload: true,
             channel,
+            streaming,
             loaded: (err, loaded) => (err ? reject(err) : resolve(loaded!)),
         });
     });
 }
 
-for (const useLegacy of [false, true])
+const backends = [['webaudio', false, false], ['htmlaudio', true, false], ['streaming', false, true]] as const;
+
+for (const [name, useLegacy, streaming] of backends)
 {
-    describe(`closing with sounds outside the library (${useLegacy ? 'htmlaudio' : 'webaudio'})`, () =>
+    describe(`closing with sounds outside the library (${name})`, () =>
     {
         let bare: Sound;
         let others: Sound[];
@@ -27,7 +30,7 @@ for (const useLegacy of [false, true])
         {
             sound.useLegacy = useLegacy;
             (Sound as any)._pool.length = 0;
-            bare = await load();
+            bare = await load(undefined, streaming);
             others = [bare];
         });
 
@@ -76,7 +79,7 @@ for (const useLegacy of [false, true])
         it('should stop a channel holding a sound after close()', async () =>
         {
             const channel = sound.channel('close-bare');
-            const member = await load('close-bare');
+            const member = await load('close-bare', streaming);
 
             others.push(member);
             member.play();
@@ -115,6 +118,40 @@ for (const useLegacy of [false, true])
             });
         }
 
+        if (streaming)
+        {
+            const closings = ['close()', 'close() and init()'];
+
+            it.each(closings)('should keep the stream held when the old context closes after %s', async (how) =>
+            {
+                const old = sound.context.audioContext;
+
+                bare.play();
+                // Added after the instance's own listener, so it runs after it
+                const closed = new Promise((resolve) => old.addEventListener('statechange', () =>
+                {
+                    if (old.state === 'closed')
+                    {
+                        resolve(undefined);
+                    }
+                }));
+                const errors: unknown[] = [];
+                const onError = (event: ErrorEvent): number => errors.push(event.error);
+
+                window.addEventListener('error', onError);
+                sound.close();
+                if (how === 'close() and init()')
+                {
+                    sound.init();
+                }
+                await closed;
+                window.removeEventListener('error', onError);
+
+                expect(errors).toEqual([]);
+                expect((bare.media as webaudio.WebAudioStreamMedia).source.paused).toBe(true);
+            });
+        }
+
         it('should allow close() twice', () =>
         {
             sound.close();
@@ -128,7 +165,7 @@ for (const useLegacy of [false, true])
             sound.close();
             sound.init();
             sound.useLegacy = useLegacy;
-            const fresh = await load();
+            const fresh = await load(undefined, streaming);
 
             others.push(fresh);
             fresh.play();
