@@ -1,4 +1,4 @@
-import { Filterable, filters, type IMediaInstance, Sound, sound, type webaudio } from '../src';
+import { Filterable, filters, type htmlaudio, type IMediaInstance, Sound, sound, type webaudio } from '../src';
 
 function wait(ms: number): Promise<void>
 {
@@ -146,5 +146,46 @@ describe('Cleared filters (webaudio)', () =>
         sound.channel('b').filters = [triple];
 
         expect(await settled(tap)).toBeCloseTo(LEVEL, 5);
+    });
+
+    type Hold = (i: webaudio.WebAudioInstance, s: Sound) => void;
+    const holds: [string, Hold, Hold][] = [
+        ['instance.paused', (i) => { i.paused = true; }, (i) => { i.paused = false; }],
+        ['sound.pause()', (_i, s) => { s.pause(); }, (_i, s) => { s.resume(); }],
+        ['channel.paused', () => { sound.channel('a').paused = true; }, () => { sound.channel('a').paused = false; }],
+        ['sound.pauseAll()', () => { sound.pauseAll(); }, () => { sound.resumeAll(); }],
+    ];
+
+    it.each(holds)('should keep filters set while held by %s', async (_name, hold, release) =>
+    {
+        const { instance, tap } = await playing({ channel: 'a' });
+        const webAudioInstance = instance as webaudio.WebAudioInstance;
+
+        webAudioInstance.filters = [gainFilter(ac(), 2)];
+        hold(webAudioInstance, sounds[0]);
+        expect(() => { webAudioInstance.filters = [gainFilter(ac(), 3)]; }).not.toThrow();
+        expect(webAudioInstance.filters).toHaveLength(1);
+        release(webAudioInstance, sounds[0]);
+
+        expect(await settled(tap)).toBeCloseTo(3 * LEVEL, 5);
+    });
+});
+
+describe('Filters while paused (htmlaudio)', () =>
+{
+    it('should not throw clearing filters on a paused instance', async () =>
+    {
+        sound.useLegacy = true;
+        const s = await new Promise<Sound>((resolve, reject) => Sound.from({
+            url: '/test/resources/alert-7.mp3',
+            preload: true,
+            loaded: (err, loaded) => (err ? reject(err) : resolve(loaded!)),
+        }));
+        const instance = s.play() as htmlaudio.HTMLAudioInstance;
+
+        instance.paused = true;
+        expect(() => { instance.filters = []; }).not.toThrow();
+        s.destroy();
+        sound.useLegacy = false;
     });
 });
