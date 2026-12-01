@@ -534,10 +534,11 @@ class Sound
         }
         this.isPlaying = false;
 
-        // Go in reverse order so we don't skip items
+        // Go in reverse order so we don't skip items. A stop listener can stop this sound again, which
+        // empties the list, or destroy it, which nulls it
         for (let i = this._instances.length - 1; i >= 0; i--)
         {
-            this._instances[i]!.stop();
+            this._instances?.[i]?.stop();
         }
 
         return this;
