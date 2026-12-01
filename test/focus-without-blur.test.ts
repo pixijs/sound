@@ -267,6 +267,17 @@ for (const lag of [false, true])
                     expect(await advances()).toBe(true);
                 });
 
+                it('should leave a context stopped behind its back on a focus when autoPause is off', async () =>
+                {
+                    ctx.autoPause = false;
+                    await ac.suspend();
+                    const resume = vi.spyOn(ac, 'resume');
+
+                    focus();
+                    expect(resume).not.toHaveBeenCalled();
+                    expect(await frozen()).toBe(true);
+                });
+
                 it('should ignore a blur and a focus when autoPause is off', async () =>
                 {
                     ctx.autoPause = false;

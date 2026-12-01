@@ -89,7 +89,10 @@ class WebAudioContext extends Filterable implements IMediaContext
     /** Pauses once the fade started by a blur has been played, or undefined when no blur is fading */
     private _blurTimer: ReturnType<typeof setTimeout> | undefined;
 
-    /** Set to false ignore suspending when window is blurred */
+    /**
+     * Set to false to stop pausing when the window is blurred.
+     * A pause that a blur has already made still ends on the next focus or tap.
+     */
     public autoPause = true;
 
     constructor()
@@ -153,17 +156,13 @@ class WebAudioContext extends Filterable implements IMediaContext
     /** Handle mobile WebAudio context resume */
     private onFocus(): void
     {
-        if (!this.autoPause)
-        {
-            return;
-        }
         const paused = this._pausedOnBlur;
 
         if (paused === undefined)
         {
             // No blur to undo. Safari can still have stopped the context (it uses the non-standard
             // "interrupted" state when the screen is locked or the user switches to another app)
-            if (!this._paused)
+            if (this.autoPause && !this._paused)
             {
                 this._resume();
             }
@@ -262,7 +261,7 @@ class WebAudioContext extends Filterable implements IMediaContext
     private _recover(): void
     {
         // A tap means the page is in front, even if the focus event never came
-        if (this.autoPause && this._pausedOnBlur !== undefined)
+        if (this._pausedOnBlur !== undefined)
         {
             this.onFocus();
 
