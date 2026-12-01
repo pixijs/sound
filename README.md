@@ -106,6 +106,25 @@ music.isPlaying; // true if any sound in the channel is playing, also while the 
 
 The channel's volume is multiplied with the sound's and the global volume. `volumeAll`, `muteAll` and `pauseAll` don't change a channel's settings.
 
+### Streaming
+
+Streaming needs v6.1.0 or later.
+
+A long sound such as music can start playing while it downloads, instead of after the whole file has been downloaded and decoded. Set `streaming` on the sound:
+
+```typescript
+import { sound } from '@pixi/sound';
+import { Assets } from 'pixi.js';
+
+sound.add('music', { url: 'music.mp3', streaming: true, loop: true });
+sound.play('music');
+
+// Or with Assets
+Assets.add({ alias: 'music', src: 'music.mp3', data: { streaming: true } });
+```
+
+Volume, mute, speed, loop, pause, channels and the sound's and channel's filters still apply. A streaming sound plays one instance at a time (`play()` restarts it), and ignores `end` and play `filters`, so a sprite plays from its start to the end of the file. `start` needs a server that supports range requests, and a file on another origin needs CORS headers. If the browser blocks the play until the user interacts, it starts on the next click or tap. To start it from a key press, add the keyboard snippet in [Autoplay and User Gestures](#autoplay-and-user-gestures).
+
 ### Browser Usage
 
 If you're using a `<script>` element to import `@pixi/sound` into your project, then the SoundLibrary object is `PIXI.sound` global. In the browser bundle, the named exports are also available on that global, which is why the [examples](https://pixijs.io/sound/examples/index.html) use `PIXI.sound.Sound` and `PIXI.sound.filters`.
