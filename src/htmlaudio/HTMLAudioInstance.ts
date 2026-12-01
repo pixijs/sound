@@ -432,8 +432,9 @@ class HTMLAudioInstance extends EventEmitter implements IMediaInstance
 
         if (this._media)
         {
-            this._media.context.off('refresh', this.refresh, this);
-            this._media.context.off('refreshPaused', this.refreshPaused, this);
+            // The context is gone after close()
+            this._media.context?.off('refresh', this.refresh, this);
+            this._media.context?.off('refreshPaused', this.refreshPaused, this);
             this._media = null!;
         }
     }
