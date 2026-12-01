@@ -336,6 +336,19 @@ for (const lag of [false, true])
                     expect(await advances()).toBe(true);
                 });
 
+                it('should not take a tap as the focus after paused is set while blurred', async () =>
+                {
+                    blur();
+                    expect(await frozen()).toBe(true);
+                    ctx.paused = true;
+                    const resume = vi.spyOn(ac, 'resume');
+
+                    gesture('touchend');
+                    expect(ctx.paused).toBe(true);
+                    expect(pausedOnBlur()).toBeUndefined();
+                    expect(resume).not.toHaveBeenCalled();
+                });
+
                 it('should still auto-pause on blur and resume on focus after a recovery', async () =>
                 {
                     await osStop();

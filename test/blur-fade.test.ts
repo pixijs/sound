@@ -567,8 +567,48 @@ for (const useLegacy of [false, true])
         afterEach(() =>
         {
             vi.useRealTimers();
+            sound.resumeAll();
             music.stop();
             focus();
+        });
+
+        it('should stay paused on focus after pauseAll in an app blur listener', async () =>
+        {
+            play();
+            expect(await until(() => instance.progress > 0)).toBe(true);
+            globalThis.addEventListener('blur', () => sound.pauseAll(), { once: true });
+            blur();
+            expect(events).toEqual(['paused']);
+
+            focus();
+            expect(sound.context.paused).toBe(true);
+            expect(events).toEqual(['paused']);
+        });
+
+        it('should stay paused on focus after pauseAll once the blur has paused', async () =>
+        {
+            play();
+            expect(await until(() => instance.progress > 0)).toBe(true);
+            blur();
+            expect(await until(() => realState.call(ac) === 'suspended')).toBe(true);
+            sound.pauseAll();
+
+            focus();
+            expect(sound.context.paused).toBe(true);
+            expect(events).toEqual(['paused']);
+        });
+
+        it('should keep playing on focus after resumeAll while blurred', async () =>
+        {
+            play();
+            expect(await until(() => instance.progress > 0)).toBe(true);
+            sound.pauseAll();
+            blur();
+            sound.resumeAll();
+
+            focus();
+            expect(sound.context.paused).toBe(false);
+            expect(events).toEqual(['paused', 'resumed']);
         });
 
         if (useLegacy)

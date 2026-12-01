@@ -80,7 +80,10 @@ class WebAudioContext extends Filterable implements IMediaContext
      */
     private _locked: boolean;
 
-    /** The paused state saved by a window blur, or undefined when no blur is waiting for its focus */
+    /**
+     * The paused state saved by a window blur, or undefined when no blur is waiting for its focus.
+     * Setting paused while it waits clears it, so the focus leaves the app's choice alone.
+     */
     private _pausedOnBlur: boolean | undefined;
 
     /** The last node of the chain, new at each pause. It fades the output out before a blur pause and back in on resume. */
@@ -169,7 +172,6 @@ class WebAudioContext extends Filterable implements IMediaContext
 
             return;
         }
-        this._pausedOnBlur = undefined;
         this.paused = paused;
         this.refreshPaused();
     }
@@ -184,13 +186,16 @@ class WebAudioContext extends Filterable implements IMediaContext
         if (!this._locked && this._pausedOnBlur === undefined)
         {
             const ctx = this._ctx;
+            const pausedOnBlur = this._paused;
             const pause = (): void =>
             {
                 this.paused = true;
+                // The setter forgets a waiting blur, as it must for the app's own pause, so save it again
+                this._pausedOnBlur = pausedOnBlur;
                 this.refreshPaused();
             };
 
-            this._pausedOnBlur = this._paused;
+            this._pausedOnBlur = pausedOnBlur;
             if (this._paused || ctx.state !== 'running')
             {
                 pause();
@@ -415,12 +420,16 @@ class WebAudioContext extends Filterable implements IMediaContext
      * While not paused, a context stopped by the browser is resumed on the next tap,
      * including one stopped by calling `audioContext.suspend()` directly. Use `paused` or
      * `pauseAll()` to pause.
+     * Setting it while the window is blurred overrides the blur's pause, so the next focus keeps it.
+     * A direct `paused = false` made then resumes the context and streaming sounds, but not the other
+     * sounds, so use `resumeAll()`.
      * @default false
      */
     public set paused(paused: boolean)
     {
         clearTimeout(this._blurTimer);
         this._blurTimer = undefined;
+        this._pausedOnBlur = undefined;
         this._paused = paused;
         const ctx = this._ctx;
 
