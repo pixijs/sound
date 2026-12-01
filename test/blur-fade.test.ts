@@ -9,9 +9,12 @@ const HOLD = 300;
 /** A hold for the tests that read the level at the pause: a busy machine can stop rendering for a while */
 const LONG_HOLD = 1000;
 
+/** The tests that fake the library's timers keep waiting in real time */
+const realSetTimeout = globalThis.setTimeout;
+
 function wait(ms: number): Promise<void>
 {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise((resolve) => realSetTimeout(resolve, ms));
 }
 
 /** Long enough for a pause that is still pending to land */
@@ -182,6 +185,7 @@ describe('WebAudioContext blur fade', () =>
 
     afterEach(() =>
     {
+        vi.useRealTimers();
         vi.restoreAllMocks();
         restore?.();
         if (ctx.audioContext)
@@ -353,13 +357,14 @@ describe('WebAudioContext blur fade', () =>
 
     it('should not pause when focus returns during the fade', async () =>
     {
-        restore = slowOutput(ac);
+        // Only the test lets the pause timer run, so a rendering stall can't make it land before the focus
+        vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
         blur();
         expect(await until(() => level() < 0.001)).toBe(true);
         focus();
         expect(ctx.paused).toBe(false);
         expect(await until(() => level() > 0.1)).toBe(true);
-        await afterHold();
+        vi.runAllTimers();
         expect(suspend).not.toHaveBeenCalled();
         expect(refreshes).toBe(1);
     });
@@ -501,7 +506,6 @@ for (const useLegacy of [false, true])
         let music: Sound;
         let instance: IMediaInstance;
         let events: string[];
-        let restore: (() => void) | undefined;
 
         /** Start the sound and note its paused and resumed events */
         const play = (): void =>
@@ -541,14 +545,13 @@ for (const useLegacy of [false, true])
 
         beforeEach(async () =>
         {
-            restore = undefined;
             events = [];
             expect(await until(() => ac.state === 'running')).toBe(true);
         });
 
         afterEach(() =>
         {
-            restore?.();
+            vi.useRealTimers();
             music.stop();
             focus();
         });
@@ -590,14 +593,13 @@ for (const useLegacy of [false, true])
 
         it('should not pause or restart when focus returns during the fade', async () =>
         {
-            restore = slowOutput(ac);
             play();
             expect(await until(() => instance.progress > 0)).toBe(true);
+            vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
             blur();
-            await wait(15);
             focus();
             expect(sound.context.paused).toBe(false);
-            await afterHold();
+            vi.runAllTimers();
             expect(events).toEqual([]);
         });
 
