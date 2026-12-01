@@ -475,15 +475,30 @@ describe('WebAudioContext blur fade', () =>
         expect(await until(() => realState.call(ac) === 'suspended')).toBe(true);
     });
 
-    it('should come back when paused is set to false with autoPause turned off after the blur', async () =>
+    it('should come back on focus with autoPause turned off after the blur', async () =>
     {
         blur();
         expect(await suspended()).toBe(true);
         ctx.autoPause = false;
         focus();
-        expect(ctx.paused).toBe(true);
+        expect(ctx.paused).toBe(false);
+        expect(await until(() => level() > 0.1)).toBe(true);
 
-        ctx.paused = false;
+        ctx.autoPause = true;
+        blur();
+        expect(ctx.paused).toBe(true);
+    });
+
+    it('should come back on focus with autoPause turned off during the fade', async () =>
+    {
+        restore = slowOutput(ac);
+        blur();
+        ctx.autoPause = false;
+        // The timer still pauses at the end of the hold
+        expect(await suspended()).toBe(true);
+        expect(ctx.paused).toBe(true);
+        focus();
+        expect(ctx.paused).toBe(false);
         expect(await until(() => level() > 0.1)).toBe(true);
     });
 
@@ -589,6 +604,19 @@ for (const useLegacy of [false, true])
             const progress = await new Promise<number>((resolve) => instance.once('progress', resolve));
 
             expect(progress).toBeGreaterThan(before);
+        });
+
+        it('should carry on on focus with auto-pause turned off after the blur', async () =>
+        {
+            play();
+            expect(await until(() => instance.progress > 0)).toBe(true);
+            blur();
+            expect(await until(() => events.length > 0)).toBe(true);
+            sound.disableAutoPause = true;
+            focus();
+            sound.disableAutoPause = false;
+            expect(events).toEqual(['paused', 'resumed']);
+            expect(sound.context.paused).toBe(false);
         });
 
         it('should not pause or restart when focus returns during the fade', async () =>

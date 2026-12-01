@@ -256,6 +256,7 @@ class SoundLibrary
      * The output fades out first, so sounds pause a little over a tenth of a second after the blur.
      * However, if you're running content within an iframe, this may be undesirable
      * and you should disable (set to `true`) this behavior.
+     * Turning it on while a blur has paused the sounds lets them resume on the next focus.
      * When WebAudio isn't supported, nothing auto-pauses, so it reads `true` and setting it does nothing.
      * @default false
      */

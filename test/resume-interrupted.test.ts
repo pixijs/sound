@@ -436,22 +436,16 @@ for (const lag of [false, true])
                     expect(await advances()).toBe(true);
                 });
 
-                it('should not take a tap as the focus when autoPause is turned off after the blur', async () =>
+                it('should take a tap as the focus when autoPause is turned off after the blur', async () =>
                 {
                     blur();
                     expect(ctx.paused).toBe(true);
+                    expect(await frozen()).toBe(true);
                     ctx.autoPause = false;
 
                     gesture('touchend');
-                    expect(ctx.paused).toBe(true);
-                    expect(pausedOnBlur()).toBe(false);
-                    expect(await frozen()).toBe(true);
-
-                    // Unpaused by the app: the tap still resumes the context once the OS stops it
-                    ctx.paused = false;
-                    expect(await until(() => state() === 'running' && ac.state === 'running')).toBe(true);
-                    await osStop();
-                    gesture('touchend');
+                    expect(ctx.paused).toBe(false);
+                    expect(pausedOnBlur()).toBeUndefined();
                     expect(await until(() => state() === 'running')).toBe(true);
                     expect(await advances()).toBe(true);
                 });
