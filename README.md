@@ -158,6 +158,18 @@ document.addEventListener('keydown', () =>
 });
 ```
 
+### Pausing When the Window Loses Focus
+
+With WebAudio, all sound pauses when the window loses focus (`blur`), for example when the user switches tabs, and resumes when focus returns. If your app pauses its sound while the window is blurred, that pause is kept when focus returns. HTML audio (`useLegacy`) isn't auto-paused.
+
+To keep playing when the window loses focus, for example inside an iframe, turn auto-pause off:
+
+```typescript
+import { sound } from '@pixi/sound';
+
+sound.disableAutoPause = true;
+```
+
 ### Versions Compatibility
 
 | PixiJS | PixiJS Sound | Status |
