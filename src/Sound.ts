@@ -188,6 +188,9 @@ class Sound
     /** Pool of instances */
     private static _pool: IMediaInstance[] = [];
 
+    /** The kind of media the pooled instances were made for */
+    private static _poolMedia: unknown = null;
+
     /**
      * `true` if the buffer is loaded.
      * @default false
@@ -897,14 +900,16 @@ class Sound
             {
                 this.channel?.sounds.delete(this);
             }
+            // Once destroyed, the sound has pooled it already, and another sound may be using it
+            this._poolInstance(instance);
         }
-        this._poolInstance(instance);
     }
 
     /** Create a new instance. */
     private _createInstance(): IMediaInstance
     {
-        if (!(this.media instanceof WebAudioStreamMedia) && Sound._pool.length > 0)
+        if (!(this.media instanceof WebAudioStreamMedia) && Sound._pool.length > 0
+            && Sound._poolMedia === this.media.constructor)
         {
             const instance: IMediaInstance = Sound._pool.pop()!;
 
@@ -926,6 +931,12 @@ class Sound
         // Add it if it isn't already added
         if (!(instance instanceof WebAudioStreamInstance) && Sound._pool.indexOf(instance) < 0)
         {
+            // An instance only works with the backend it was made for, which changes with useLegacy
+            if (Sound._poolMedia !== this.media.constructor)
+            {
+                Sound._pool.length = 0;
+                Sound._poolMedia = this.media.constructor;
+            }
             Sound._pool.push(instance);
         }
     }

@@ -53,7 +53,8 @@ class SoundLibrary
     /**
      * Re-initialize the sound library, this will
      * recreate the AudioContext. If there's a hardware-failure
-     * call `close` and then `init`.
+     * call `close` and then `init`. This also sets `useLegacy` back to its
+     * default, so set it again before loading sounds.
      * @return Sound instance
      */
     public init(): this
@@ -234,7 +235,10 @@ class SoundLibrary
     }
 
     /**
-     * Do not use WebAudio, force the use of legacy. This **must** be called before loading any files.
+     * Do not use WebAudio, force the use of legacy. This **must** be set before loading any files:
+     * sounds that already exist don't switch, and throw when played after a change. To switch later,
+     * remove your sounds (`Assets.unload` the ones loaded with Assets), change it, then load them again.
+     * `init()` sets it back to the default.
      */
     public get useLegacy(): boolean
     {
