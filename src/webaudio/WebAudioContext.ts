@@ -75,7 +75,7 @@ class WebAudioContext extends Filterable implements IMediaContext
     private _paused!: boolean;
 
     /**
-     * Indicated whether audio on iOS has been unlocked, which requires a touchend/mousedown event that plays an
+     * Indicated whether audio on iOS has been unlocked, which requires a mousedown, touchend or keydown event that plays an
      * empty sound. Only ever goes from true to false.
      */
     private _locked: boolean;
@@ -94,7 +94,7 @@ class WebAudioContext extends Filterable implements IMediaContext
 
     /**
      * Set to false to stop pausing when the window is blurred.
-     * A pause that a blur has already made still ends on the next focus or tap.
+     * A pause that a blur has already made still ends on the next focus, tap or key press.
      */
     public autoPause = true;
 
@@ -138,14 +138,16 @@ class WebAudioContext extends Filterable implements IMediaContext
 
         this._unlock = this._unlock.bind(this);
         this._checkUnlocked = this._checkUnlocked.bind(this);
-        // Listen for document level clicks to unlock WebAudio the first time, and to start it again
+        // Listen for document level clicks, taps and key presses to unlock WebAudio the first time, and to start it again
         // after the OS stops it. See the _unlock method.
         document.addEventListener('mousedown', this._unlock, true);
         document.addEventListener('touchstart', this._unlock, true);
         document.addEventListener('touchend', this._unlock, true);
+        document.addEventListener('keydown', this._unlock, true);
         if (this._locked)
         {
-            // The context can also start without one of these: the app resumes it, or a sound starts in a key press
+            // The context can also start without one of these: the app resumes it, or a sound starts
+            // after the user has interacted with the page
             ctx.addEventListener('statechange', this._checkUnlocked);
             this._unlock(); // When played inside of a touch event, this will enable audio on iOS immediately.
         }
@@ -231,6 +233,9 @@ class WebAudioContext extends Filterable implements IMediaContext
      * a `touchstart` event to support older platforms may preclude a `mousedown` even from getting fired on iOS9, so we
      * stick with `mousedown` and `touchend`.
      *
+     * A `keydown` unlocks too. Browsers don't count Escape, and Chrome and Firefox don't count a modifier key on
+     * its own, so those leave it locked until the next key or click.
+     *
      * Once unlocked, the same events restart a context that iOS stopped (app switch, call, headphones unplugged)
      * unless it's paused.
      */
@@ -265,7 +270,7 @@ class WebAudioContext extends Filterable implements IMediaContext
      */
     private _recover(): void
     {
-        // A tap means the page is in front, even if the focus event never came
+        // A tap or key press means the page is in front, even if the focus event never came
         if (this._pausedOnBlur !== undefined)
         {
             this.onFocus();
@@ -287,6 +292,7 @@ class WebAudioContext extends Filterable implements IMediaContext
         document.removeEventListener('mousedown', this._unlock, true);
         document.removeEventListener('touchend', this._unlock, true);
         document.removeEventListener('touchstart', this._unlock, true);
+        document.removeEventListener('keydown', this._unlock, true);
     }
 
     /** Resume the context, then suspend it again if that settles while paused. */
@@ -417,7 +423,7 @@ class WebAudioContext extends Filterable implements IMediaContext
      * time used to compute progress isn't messed up.
      * The audioContext follows the last value set, including when
      * it's changed more than once in the same tick.
-     * While not paused, a context stopped by the browser is resumed on the next tap,
+     * While not paused, a context stopped by the browser is resumed on the next tap or key press,
      * including one stopped by calling `audioContext.suspend()` directly. Use `paused` or
      * `pauseAll()` to pause.
      * Setting it while the window is blurred overrides the blur's pause, so the next focus keeps it.

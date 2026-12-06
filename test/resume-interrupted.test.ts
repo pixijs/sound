@@ -4,7 +4,7 @@ import type { MockInstance } from 'vitest';
 
 const musical = '/test/resources/musical-11.mp3';
 const realState = Object.getOwnPropertyDescriptor(BaseAudioContext.prototype, 'state')!.get!;
-const gestures = ['mousedown', 'touchstart', 'touchend'];
+const gestures = ['mousedown', 'touchstart', 'touchend', 'keydown'];
 
 function wait(ms: number): Promise<void>
 {

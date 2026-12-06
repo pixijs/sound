@@ -123,7 +123,7 @@ sound.play('music');
 Assets.add({ alias: 'music', src: 'music.mp3', data: { streaming: true } });
 ```
 
-Volume, mute, speed, loop, pause, channels and the sound's and channel's filters still apply. A streaming sound plays one instance at a time (`play()` restarts it), and ignores `end` and play `filters`, so a sprite plays from its start to the end of the file. `start` needs a server that supports range requests, and a file on another origin needs CORS headers. If the browser blocks the play until the user interacts, it starts on the next click or tap. To start it from a key press, add the keyboard snippet in [Autoplay and User Gestures](#autoplay-and-user-gestures).
+Volume, mute, speed, loop, pause, channels and the sound's and channel's filters still apply. A streaming sound plays one instance at a time (`play()` restarts it), and ignores `end` and play `filters`, so a sprite plays from its start to the end of the file. `start` needs a server that supports range requests, and a file on another origin needs CORS headers. If the browser blocks the play until the user interacts, it starts on the next click, tap or key press.
 
 ### Browser Usage
 
@@ -144,19 +144,7 @@ If you're using a `<script>` element to import `@pixi/sound` into your project, 
 
 ### Autoplay and User Gestures
 
-Browsers don't let a page start audio until the user has interacted with it. `@pixi/sound` creates its `AudioContext` on import, so it starts suspended and Chrome may log "The AudioContext was not allowed to start". That's expected. The library resumes the context on a `mousedown`, `touchstart` or `touchend` anywhere on the page, so a "click to start" screen is enough. If your app starts from the keyboard, resume it in your own handler:
-
-```typescript
-import { sound } from '@pixi/sound';
-
-document.addEventListener('keydown', () =>
-{
-    if (!sound.context.paused)
-    {
-        sound.context.audioContext.resume();
-    }
-});
-```
+Browsers don't let a page start audio until the user has interacted with it. `@pixi/sound` creates its `AudioContext` on import, so it starts suspended and Chrome may log "The AudioContext was not allowed to start". That's expected. The library resumes the context on a `mousedown`, `touchstart`, `touchend` or `keydown` anywhere on the page, so a "click or press any key to start" screen is enough. Browsers don't count Escape as interaction, and Chrome and Firefox don't count a modifier key such as Shift on its own. Up to version 6.1.0 a key press doesn't resume it, so resume it in your own `keydown` handler with `sound.context.audioContext.resume()`, unless `sound.context.paused` is true.
 
 ### Versions Compatibility
 
