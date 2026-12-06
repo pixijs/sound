@@ -76,10 +76,23 @@ for (const useLegacy of [false, true])
             expect(failedAsserts()).toBe(1);
         });
 
-        it('should assert once and keep other sounds: sound.remove', () =>
+        it('should not assert and keep other sounds: sound.remove', () =>
         {
             expect(sound.remove('nope')).toBe(sound);
-            expect(failedAsserts()).toBe(1);
+            expect(failedAsserts()).toBe(0);
+            expect(sound.find(alias)).toBe(loaded);
+        });
+
+        it('should not assert for an alias that is already gone: sound.remove', () =>
+        {
+            const gone = sound.add(`${alias}-gone`, { url: musical });
+
+            sound.add(`${alias}-gone-too`, gone);
+            sound.remove(`${alias}-gone`);
+            expect(sound.remove(`${alias}-gone-too`)).toBe(sound);
+            expect(sound.remove(`${alias}-gone`)).toBe(sound);
+            expect(failedAsserts()).toBe(0);
+            expect(gone.media).toBe(null);
             expect(sound.find(alias)).toBe(loaded);
         });
 

@@ -274,12 +274,13 @@ class SoundLibrary
 
     /**
      * Removes a sound and all aliases referencing it.
+     * Does nothing if there's no sound with that alias.
      * @param alias - The sound alias reference.
      * @return Instance for chaining.
      */
     public remove(alias: string): this
     {
-        const sound = this.find(alias);
+        const sound = this._sounds[alias];
 
         if (!sound)
         {
