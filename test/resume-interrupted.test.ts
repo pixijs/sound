@@ -153,7 +153,12 @@ for (const lag of [false, true])
         /** Stop the context behind the library's back, as iOS does on an app switch or a headphone unplug */
         const osStop = async (): Promise<void> =>
         {
+            // Wait for its statechange too, so a stub set up next doesn't change what that event reports
+            const changed = state() === 'suspended' ? undefined
+                : new Promise((resolve) => ac.addEventListener('statechange', resolve, { once: true }));
+
             await ac.suspend();
+            await changed;
             expect(state()).toBe('suspended');
             expect(ac.state).toBe('suspended');
         };
