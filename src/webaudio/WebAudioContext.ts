@@ -20,11 +20,11 @@ const OUTPUT_DELAY = 0.06;
 /** Seconds of audio the compressor holds back. It plays first after a pause, so the fade in waits for it */
 const COMPRESSOR_DELAY = 0.006;
 
-/** Milliseconds after a resume within which a running context must have moved its clock on */
-const STALL_CHECK = 300;
-
 /** Milliseconds between the checks that a running context still moves its clock on */
 const WATCH_INTERVAL = 1000;
+
+/** Milliseconds after which a reconnect stops holding back later taps, as WebKit can leave its suspend() pending */
+const RECONNECT_LIMIT = 1000;
 
 /**
  * Main class to handle WebAudio API. There's a simple chain
@@ -99,23 +99,22 @@ class WebAudioContext extends Filterable implements IMediaContext
     private _blurTimer: ReturnType<typeof setTimeout> | undefined;
 
     /**
-     * Set when the context reports Safari's "interrupted" state, or when it runs without moving its clock
-     * after a resume. iOS can report `running` while its output stays silent, until the context is suspended
-     * and resumed again.
+     * The clock at which the context was seen running without moving its clock on, or undefined.
+     * iOS can report `running` while its output stays silent, until the context is suspended and resumed again.
      */
-    private _needsReconnect = false;
+    private _stalledTime: number | undefined;
 
-    /** Checks that the clock moves on after a resume, or undefined when no check is waiting */
-    private _stallTimer: ReturnType<typeof setTimeout> | undefined;
-
-    /** Checks that the clock moves on while the context runs, or undefined while it doesn't */
-    private _watchTimer: ReturnType<typeof setInterval> | undefined;
+    /** Checks every second that a running context moves its clock on */
+    private _watchTimer: ReturnType<typeof setInterval>;
 
     /** The clock at the last check, or undefined when there is nothing to compare with */
     private _watchTime: number | undefined;
 
-    /** Set while a reconnect waits for its suspend() to settle, so the other events of the same tap skip it */
-    private _reconnecting = false;
+    /** Set while a reconnect is in flight, so the other events of the same tap skip it */
+    private _reconnectTimer: ReturnType<typeof setTimeout> | undefined;
+
+    /** Counts the reconnects, so one that has been given up or outlived the context does nothing more */
+    private _reconnectId = 0;
 
     /**
      * Set to false to stop pausing when the window is blurred.
@@ -163,14 +162,8 @@ class WebAudioContext extends Filterable implements IMediaContext
 
         this._unlock = this._unlock.bind(this);
         this._checkUnlocked = this._checkUnlocked.bind(this);
-        this._onStateChange = this._onStateChange.bind(this);
         this._checkClock = this._checkClock.bind(this);
-        ctx.addEventListener('statechange', this._onStateChange);
-        if (ctx.state === 'running')
-        {
-            // It doesn't change state, so start watching its clock now
-            this._watchTimer = setInterval(this._checkClock, WATCH_INTERVAL);
-        }
+        this._watchTimer = setInterval(this._checkClock, WATCH_INTERVAL);
         // Listen for document level clicks to unlock WebAudio the first time, and to start it again
         // after the OS stops it. See the _unlock method.
         document.addEventListener('mousedown', this._unlock, true);
@@ -293,29 +286,11 @@ class WebAudioContext extends Filterable implements IMediaContext
     }
 
     /**
-     * Remember an interruption, so the next tap reconnects the output even if the state is back to `running`.
-     * A context can be interrupted before it's unlocked: the unlock starts it, so that one is left alone.
-     */
-    private _onStateChange(): void
-    {
-        const state = this._ctx.state as AudioContextState | 'interrupted';
-
-        if (!this._locked && state === 'interrupted')
-        {
-            this._needsReconnect = true;
-        }
-        if (state === 'running' && this._watchTimer === undefined)
-        {
-            this._watchTime = undefined;
-            this._watchTimer = setInterval(this._checkClock, WATCH_INTERVAL);
-        }
-    }
-
-    /**
      * Start the context again when something other than `paused` stopped it: iOS suspends or interrupts it
      * on an app switch, a call or when headphones are unplugged, and may only let it resume in a user gesture.
-     * After an interruption (an alarm, Siri or a call), the tap also reconnects the output, which iOS can
-     * leave silent while the context reports `running`.
+     * A context that iOS stopped (a screen lock, an alarm, Siri or a call) is reconnected rather than just
+     * resumed, since iOS can leave its output silent after a resume, as it can a running context whose clock
+     * stands still.
      */
     private _recover(): void
     {
@@ -323,7 +298,7 @@ class WebAudioContext extends Filterable implements IMediaContext
         if (this._pausedOnBlur !== undefined)
         {
             this.onFocus();
-            if (!this._needsReconnect)
+            if (!this._isStalled())
             {
                 return;
             }
@@ -335,75 +310,68 @@ class WebAudioContext extends Filterable implements IMediaContext
         const state = this._ctx.state as AudioContextState | 'interrupted';
 
         // While still interrupted, WebKit can leave a suspend() pending, so only try resume() then
-        if (this._needsReconnect && state !== 'interrupted')
-        {
-            this._reconnect();
-
-            return;
-        }
-        if (state === 'suspended' || state === 'interrupted')
+        if (state === 'interrupted')
         {
             void this._resume();
+        }
+        else if (state === 'suspended' || this._isStalled())
+        {
+            this._reconnect();
         }
     }
 
     /**
-     * Suspend the context and resume it once that has settled, which makes iOS open the output device again.
-     * Both calls must be awaited: a resume() made before the suspend() settles leaves the output silent.
-     * Only made once the context has left the "interrupted" state. Nothing is resumed if the context is paused
-     * or the page hidden by then. A reconnect that doesn't leave the context running is tried again on the next tap.
+     * Suspend the context and resume it once that has settled, which makes iOS open the output device again:
+     * WebKit keeps its device marked as started after it failed to start or the system stopped it, so a resume()
+     * alone starts nothing, and only a suspend() clears that mark. A resume() made before the suspend() settles
+     * leaves the output silent. Nothing is resumed if the context is paused or the page hidden by then.
+     * The other events of the same tap are skipped until the resume settles, or for at most `RECONNECT_LIMIT`.
      */
     private _reconnect(): void
     {
-        if (this._reconnecting)
+        if (this._reconnectTimer !== undefined)
         {
             return;
         }
         const ctx = this._ctx;
-
-        this._reconnecting = true;
-        Promise.resolve(ctx.suspend()).then(() =>
+        const id = ++this._reconnectId;
+        const done = (): void =>
         {
-            if (this._ctx !== ctx)
+            if (id === this._reconnectId)
+            {
+                clearTimeout(this._reconnectTimer);
+                this._reconnectTimer = undefined;
+            }
+        };
+
+        this._reconnectTimer = setTimeout(() =>
+        {
+            this._reconnectTimer = undefined;
+            this._reconnectId++;
+        }, RECONNECT_LIMIT);
+        void Promise.resolve(ctx.suspend()).then(() =>
+        {
+            if (id !== this._reconnectId || this._paused || document.hidden)
             {
                 return undefined;
             }
-            this._reconnecting = false;
-            if (this._paused || document.hidden)
-            {
-                return undefined;
-            }
 
-            return this._resume()?.then(() =>
-            {
-                if (this._ctx === ctx && !this._paused && ctx.state === 'running')
-                {
-                    this._needsReconnect = false;
-                }
-            });
-        }).catch(() =>
-        {
-            if (this._ctx === ctx)
-            {
-                this._reconnecting = false;
-            }
-        });
+            return this._resume();
+        }).catch(ignore).then(done);
     }
 
     /** Stop listening for the events that unlock or restart the context. */
     private _removeUnlockListeners(): void
     {
         this._ctx.removeEventListener('statechange', this._checkUnlocked);
-        this._ctx.removeEventListener('statechange', this._onStateChange);
         document.removeEventListener('mousedown', this._unlock, true);
         document.removeEventListener('touchend', this._unlock, true);
         document.removeEventListener('touchstart', this._unlock, true);
     }
 
     /**
-     * Resume the context, then suspend it again if that settles while paused. Once it runs,
-     * check that its clock moves on: see `_checkStall`.
-     * @return Settles once that is done, whether the resume() fulfilled or not.
+     * Resume the context, then suspend it again if that settles while paused.
+     * @return Settles once that is done, whether the resume() fulfilled or not, so a reconnect can wait for it.
      */
     private _resume(): Promise<void> | undefined
     {
@@ -423,60 +391,39 @@ class WebAudioContext extends Filterable implements IMediaContext
             {
                 ctx.suspend()?.catch(ignore);
             }
-            else if (!this._paused && ctx.state === 'running')
-            {
-                this._checkStall();
-            }
         }).catch(ignore);
     }
 
     /**
-     * iOS can let a resume() fulfill and report `running` while the output device didn't start (seen after
-     * unlocking the screen, with or without an "interrupted" state before), so the clock stands still and
-     * nothing plays. If the clock hasn't moved on a short while later, the next tap reconnects the context.
-     * That includes a reconnect's own resume, so a reconnect that leaves the clock still is tried again.
-     */
-    private _checkStall(): void
-    {
-        clearTimeout(this._stallTimer);
-        this._watchTime = this._ctx.currentTime;
-        this._stallTimer = setTimeout(() =>
-        {
-            this._stallTimer = undefined;
-            this._checkClock();
-        }, STALL_CHECK);
-    }
-
-    /**
-     * Mark the context to be reconnected on the next tap if it runs but its clock hasn't moved on since the
-     * last check. Runs every second while the context runs: on iOS an alarm can stop the output of a running
-     * context without any event. Stops once the context doesn't run, until the next `statechange` to `running`.
+     * Mark the context to be reconnected on the next tap while it runs but its clock stands still. On iOS the
+     * output can stop after a screen lock or an alarm while the context reports `running`, sometimes without
+     * any event. The mark keeps the clock it was set at, see `_isStalled()`.
      */
     private _checkClock(): void
     {
         const ctx = this._ctx;
 
-        if (ctx.state !== 'running')
+        if (ctx.state !== 'running' || this._paused || this._locked || document.hidden)
         {
-            clearInterval(this._watchTimer);
-            this._watchTimer = undefined;
-            this._watchTime = undefined;
-
-            return;
-        }
-        if (this._paused || this._locked || document.hidden)
-        {
+            // A pause or a stop resets the device, so start over once it runs again
+            this._stalledTime = undefined;
             this._watchTime = undefined;
 
             return;
         }
         const time = ctx.currentTime;
 
-        if (time === this._watchTime)
-        {
-            this._needsReconnect = true;
-        }
+        this._stalledTime = time === this._watchTime ? time : undefined;
         this._watchTime = time;
+    }
+
+    /**
+     * Whether the context is marked and its clock still stands where it was marked. iOS can also bring the
+     * output back by itself, so a clock that moved on since is playing and is never reconnected.
+     */
+    private _isStalled(): boolean
+    {
+        return this._stalledTime !== undefined && this._ctx.currentTime === this._stalledTime;
     }
 
     /**
@@ -545,8 +492,10 @@ class WebAudioContext extends Filterable implements IMediaContext
         }
         this._removeUnlockListeners();
         clearTimeout(this._blurTimer);
-        clearTimeout(this._stallTimer);
         clearInterval(this._watchTimer);
+        clearTimeout(this._reconnectTimer);
+        this._reconnectTimer = undefined;
+        this._reconnectId++;
         this._gate.disconnect();
         globalThis.removeEventListener('focus', this.onFocus);
         globalThis.removeEventListener('blur', this.onBlur);
@@ -590,9 +539,9 @@ class WebAudioContext extends Filterable implements IMediaContext
      * While not paused, a context stopped by the browser is resumed on the next tap,
      * including one stopped by calling `audioContext.suspend()` directly. Use `paused` or
      * `pauseAll()` to pause.
-     * On iOS the output can stay silent after a screen lock or an alarm while the context
-     * reports `running`. Once its clock is seen standing still, the next tap suspends and
-     * resumes the context to reconnect it.
+     * On iOS the output can stay silent after a screen lock or an alarm, also while the context
+     * reports `running` with its clock standing still. The next tap then suspends and resumes
+     * the context to reconnect it.
      * Setting it while the window is blurred overrides the blur's pause, so the next focus keeps it.
      * A direct `paused = false` made then resumes the context and streaming sounds, but not the other
      * sounds, so use `resumeAll()`.
