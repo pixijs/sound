@@ -57,6 +57,7 @@
   "files": [
     "dist/",
     "lib/",
+    "skills/",
     "global.d.ts"
   ],
   "keywords": [
