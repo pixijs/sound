@@ -1,6 +1,6 @@
 import { type Options, Sound, sound } from '../src';
 
-const url = '/test/resources/silence.mp3';
+const url = '/test/resources/alert-4.mp3';
 const modes: [string, boolean, boolean][] = [
     ['webaudio', false, false],
     ['streaming', false, true],
@@ -41,7 +41,7 @@ describe.each(modes)('The callbacks in a sound\'s options (%s)', (_name, useLega
         for (const count of [1, 2])
         {
             await s.play();
-            await vi.waitFor(() => expect(complete).toHaveBeenCalledTimes(count), { timeout: 3000 });
+            await vi.waitFor(() => expect(complete).toHaveBeenCalledTimes(count), { timeout: 5000 });
         }
         expect(complete).toHaveBeenCalledWith(s);
     });
@@ -52,7 +52,7 @@ describe.each(modes)('The callbacks in a sound\'s options (%s)', (_name, useLega
 
         from({ complete, autoPlay: true });
 
-        await vi.waitFor(() => expect(complete).toHaveBeenCalledTimes(1), { timeout: 3000 });
+        await vi.waitFor(() => expect(complete).toHaveBeenCalledTimes(1), { timeout: 5000 });
     });
 
     it.each([
