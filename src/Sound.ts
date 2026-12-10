@@ -246,6 +246,12 @@ class Sound
      */
     public readonly channel?: SoundChannel;
 
+    /**
+     * Called when the sound is destroyed.
+     * @ignore
+     */
+    public onDestroy?: () => void;
+
     /** The play calls, after the first one, that are waiting for the sound to load. */
     private _preloadQueue: PendingPlay[] | null;
 
@@ -517,6 +523,7 @@ class Sound
         // The load in progress keeps its own references, and still reports to every waiting call
         this._preloadQueue = null;
         this._loadCallbacks = null;
+        this.onDestroy?.();
     }
 
     /**

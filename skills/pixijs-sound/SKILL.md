@@ -92,7 +92,6 @@ Read the one for your job before writing the code.
 **Loading**
 
 - TypeScript drops an import that's only used for types, and then `Assets` can't load audio. Add `import '@pixi/sound';` to the entry file, before `Assets.init()` or the first `Assets.load()`.
-- Unload a sound that `Assets` loaded with `Assets.unload`. After `sound.remove()` or `sound.removeAll()`, `Assets.load` returns the destroyed sound from its cache.
 - The `{ogg,mp3}` pattern only works in `Assets`. In `sound.add`, pass an array: `url: ['coin.ogg', 'coin.mp3']`.
 
 **Filters**

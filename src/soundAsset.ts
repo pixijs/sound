@@ -1,7 +1,9 @@
 import {
     type AssetExtension,
+    Cache,
     extensions,
     ExtensionType,
+    type Loader,
     type LoaderParser,
     LoaderParserPriority,
     path,
@@ -53,7 +55,11 @@ const soundAsset = {
         },
 
         /** Load the sound file, this is mostly handled by Sound.from() */
-        async load(url: string, asset: ResolvedAsset<Omit<Options, 'url' | 'preload'>>): Promise<Sound>
+        async load(
+            url: string,
+            asset: ResolvedAsset<Omit<Options, 'url' | 'preload'>>,
+            loader: Loader
+        ): Promise<Sound>
         {
             // We'll use the internal Sound.from to load the asset
             const sound = await new Promise<Sound>((resolve, reject) => Sound.from({
@@ -73,6 +79,15 @@ const soundAsset = {
                     asset.data?.loaded?.(err, sound);
                 },
             }));
+
+            sound.onDestroy = () =>
+            {
+                delete loader.promiseCache[url];
+                if (Cache.has(asset.src!))
+                {
+                    Cache.remove(asset.src!);
+                }
+            };
 
             for (const alias of getAliases(asset))
             {

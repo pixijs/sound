@@ -80,6 +80,24 @@ for (const useLegacy of [false, true])
             expect(destroy).toHaveBeenCalledTimes(1);
         });
 
+        it.each([
+            ['remove', () => sound.remove(shortAlias)],
+            ['removeAll', () => sound.removeAll()],
+        ])('should load a sound again after %s', async (_label, remove) =>
+        {
+            const removed = Assets.get<Sound>(fullAlias);
+
+            remove();
+            expect(Assets.cache.has(fullAlias)).toBe(false);
+            await Assets.loadBundle(bundle);
+
+            const loaded = Assets.get<Sound>(fullAlias);
+
+            expect(loaded).not.toBe(removed);
+            expect(loaded.isPlayable).toBe(true);
+            expect(sound.find(shortAlias)).toBe(loaded);
+        });
+
         it('should preserve the basename alias for direct URL loads', async () =>
         {
             const url = '/test/resources/alert-4.mp3';

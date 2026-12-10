@@ -21,7 +21,7 @@ jump.volume = 0.5;
 
 - `data` takes any sound option (`Options`) apart from `url` and `preload`.
 - A sound is in the library under every one of its aliases. Without an alias, it's the file name without its extension: `Assets.load('audio/jump.mp3')` is `sound.play('jump')`.
-- `await Assets.unload('jump')` stops it and removes it from the library. Don't use `sound.remove` or `sound.removeAll` for these: `Assets` keeps the destroyed sound in its cache, and returns it from the next `Assets.load`.
+- `await Assets.unload('jump')` stops it and removes it from the library.
 
 ## Without Assets
 
