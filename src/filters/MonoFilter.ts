@@ -3,8 +3,6 @@ import { Filter } from './Filter';
 
 /**
  * Combine all channels into mono channel.
- *
- * @memberof filters
  */
 class MonoFilter extends Filter
 {

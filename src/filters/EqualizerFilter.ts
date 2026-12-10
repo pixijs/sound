@@ -11,8 +11,6 @@ interface Band
 
 /**
  * Filter for adding equalizer bands.
- *
- * @memberof filters
  */
 class EqualizerFilter extends Filter
 {

@@ -18,7 +18,6 @@
  * highpass.type = 'highpass';
  * highpass.connect(gain);
  * sound.play('music', { filters: [new filters.Filter(highpass, gain)] });
- * @memberof filters
  */
 class Filter
 {

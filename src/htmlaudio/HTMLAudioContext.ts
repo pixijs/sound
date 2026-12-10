@@ -4,7 +4,6 @@ import { type IMediaContext } from '../interfaces/IMediaContext';
 
 /**
  * The fallback version of WebAudioContext which uses `<audio>` instead of WebAudio API.
- * @memberof htmlaudio
  * @extends PIXI.EventEmitter
  */
 class HTMLAudioContext extends EventEmitter implements IMediaContext

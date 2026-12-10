@@ -31,7 +31,6 @@ const RECONNECT_LIMIT = 1000;
  * of AudioNode elements: analyser > compressor > gain > context.destination.
  * Any filters that are added are inserted between the analyser and compressor nodes.
  * The gain fades the output out before the window-blur pause and back in afterwards.
- * @memberof webaudio
  */
 class WebAudioContext extends Filterable implements IMediaContext
 {
