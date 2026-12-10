@@ -99,7 +99,6 @@ Read the one for your job before writing the code.
 
 - `sound.filters` is `undefined` or `null` until it's set, and pushing to the array does nothing. Assign a new one: `s.filters = [...(s.filters ?? []), filter]`.
 - Don't use one filter object in two places. Create one for each.
-- Changing a `ReverbFilter` has no effect until you assign `filters` again.
 
 **Browser**
 

@@ -96,7 +96,7 @@ Filters only work with WebAudio, so not with `useLegacy`. Import them from `filt
 | Filter | Arguments and defaults | Change later |
 | --- | --- | --- |
 | `StereoFilter` | `pan = 0`, from -1 (left) to 1 (right) | `pan` |
-| `ReverbFilter` | `seconds = 3, decay = 2, reverse = false` | `seconds` (1 to 50), `decay`, `reverse`, then assign `filters` again |
+| `ReverbFilter` | `seconds = 3, decay = 2, reverse = false` | `seconds` (1 to 50), `decay`, `reverse` |
 | `DistortionFilter` | `amount = 0`, from 0 to 1 | `amount` |
 | `EqualizerFilter` | gain for each of 32, 64, 125, 250, 500, 1k, 2k, 4k, 8k and 16k Hz, all `0` | `f32` to `f16k`, `reset()` |
 | `TelephoneFilter` | none | |
@@ -123,7 +123,7 @@ music.filters = []; // remove them
 
 - Assign a whole array. Pushing to `music.filters` has no effect, and it's `undefined` or `null` when there are none.
 - Create a filter for each place. One filter in two places joins their sounds together.
-- Changing a `ReverbFilter` replaces its audio node, so the change is only heard after assigning again: `music.filters = [...music.filters]`. Building it is slow, so don't create one for every play or change it every frame.
+- Building a `ReverbFilter` is slow, so don't create one for every play or change it every frame.
 
 ### Pan with the position on screen
 
