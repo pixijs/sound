@@ -103,7 +103,7 @@ class ReverbFilter extends Filter
             impulseL[i] = ((Math.random() * 2) - 1) * Math.pow(1 - (n / length), this._decay);
             impulseR[i] = ((Math.random() * 2) - 1) * Math.pow(1 - (n / length), this._decay);
         }
-        const convolver = audioContext.createConvolver();
+        const convolver = this.destination as ConvolverNode ?? audioContext.createConvolver();
 
         convolver.buffer = impulse;
         this.init(convolver);
