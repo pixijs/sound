@@ -277,6 +277,22 @@ describe('WebAudioContext reconnect after iOS stops the output', () =>
         expect(await until(() => resume.mock.calls.length === 1)).toBe(true);
     });
 
+    it('should still resume when the suspend settles after the time limit', async () =>
+    {
+        stall();
+        const { suspend, resume } = spy();
+        const pending = deferred();
+        const realSuspend = ac.suspend;
+
+        // WebKit can park a suspend() past the limit, then stop the context once it settles
+        suspend.mockImplementationOnce(() => pending.promise.then(() => realSuspend.call(ac)));
+        tap();
+        vi.advanceTimersByTime(1000);
+        pending.resolve();
+        expect(await until(() => resume.mock.calls.length === 1)).toBe(true);
+        expect(await until(() => state() === 'running')).toBe(true);
+    });
+
     it('should not resume when paused before the suspend settles', async () =>
     {
         stall();

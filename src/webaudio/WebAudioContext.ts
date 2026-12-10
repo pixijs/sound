@@ -324,8 +324,10 @@ class WebAudioContext extends Filterable implements IMediaContext
      * Suspend the context and resume it once that has settled, which makes iOS open the output device again:
      * WebKit keeps its device marked as started after it failed to start or the system stopped it, so a resume()
      * alone starts nothing, and only a suspend() clears that mark. A resume() made before the suspend() settles
-     * leaves the output silent. Nothing is resumed if the context is paused or the page hidden by then.
+     * leaves the output silent. Nothing is resumed if the context is paused, the page hidden or this destroyed by then.
      * The other events of the same tap are skipped until the resume settles, or for at most `RECONNECT_LIMIT`.
+     * A suspend() that settles after that limit still stops the context, even one brought back since, so it is
+     * still followed by a resume.
      */
     private _reconnect(): void
     {
@@ -351,7 +353,7 @@ class WebAudioContext extends Filterable implements IMediaContext
         }, RECONNECT_LIMIT);
         void Promise.resolve(ctx.suspend()).then(() =>
         {
-            if (id !== this._reconnectId || this._paused || document.hidden)
+            if (this._ctx !== ctx || this._paused || document.hidden)
             {
                 return undefined;
             }
