@@ -45,6 +45,6 @@ Never run `npm publish`, `npm run release` or `npm run deploy`, or `xs` with `re
 
 - Start the title with `Fix:`, `Feature:` or `Chore:`, then say what it does: `Fix: Keep an app's pause made while the window is blurred`.
 - Describe the PR under `## Summary` and `## Changes`. Say if it changes existing behaviour, because the release notes list those separately.
-- Update the JSDoc and `README.md` when the public API or its behaviour changes.
+- Update the JSDoc, `README.md` and `skills/pixijs-sound/` when the public API or its behaviour changes. The skill is for people using the library, and ships in the npm package.
 - Keep each PR to one change.
 - `main` is v6, for PixiJS v8. The `v5.x` and `v4.x` branches are no longer maintained.
