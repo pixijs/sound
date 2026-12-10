@@ -26,6 +26,7 @@ type SoundSprites = Record<string, SoundSprite>;
  * import { sound } from '@pixi/sound';
  * sound.add('alias', {
  *   url: 'path/to/file.ogg',
+ *   preload: true,
  *   sprites: {
  *     blast: { start: 0, end: 0.2 },
  *     boom: { start: 0.3, end: 0.5 },
@@ -33,8 +34,7 @@ type SoundSprites = Record<string, SoundSprite>;
  *   loaded() {
  *     sound.play('alias', 'blast');
  *   }
- * );
- *
+ * });
  */
 class SoundSprite
 {

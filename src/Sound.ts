@@ -17,7 +17,7 @@ import { WebAudioStreamMedia } from './webaudio/WebAudioStreamMedia';
 interface Options
 {
     /**
-     * `true` to immediately start preloading.
+     * `true` to start playing as soon as the sound has loaded.
      * @default false
      */
     autoPlay?: boolean;
@@ -114,11 +114,13 @@ interface PlayOptions
      */
     speed?: number;
     /**
-    * Override default loop, default to the Sound's loop setting.
-    */
+     * `true` to loop this play. `false` doesn't stop a looping sound from looping.
+     * @default false
+     */
     loop?: boolean;
     /**
-     * Override default volume, default to the Sound's volume setting.
+     * The instance volume, where 1 is 100%. The sound, channel and global volumes multiply it.
+     * @default 1
      */
     volume?: number;
     /**
@@ -466,7 +468,7 @@ class Sound
      * Add a sound sprite, which is a saved instance of a longer sound.
      * Similar to an image spritesheet.
      * @param alias - The unique name of the sound sprite.
-     * @param data - Either completed function or play options.
+     * @param data - The start and end times.
      */
     public addSprites(alias: string, data: SoundSpriteData): SoundSprite;
 
