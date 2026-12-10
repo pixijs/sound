@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <title>Getting started | PixiJS Sound</title>
+        <meta name="description" content="How to add music and sound effects to a PixiJS app.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600&family=Roboto:wght@400;500&family=Roboto+Mono&display=swap">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.0/codemirror.min.css" integrity="sha512-CCnciBUnVXwa6IQT9q8EmGcarNit9GdKI5nJnj56B1iu0LuD13Qn/GZ+IUkrZROZaBdutN718NK6mIXdUjZGqg==" crossorigin="anonymous" referrerpolicy="no-referrer">
+        <link rel="stylesheet" href="css/site.css">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.0/codemirror.min.js" integrity="sha512-JpMCZgesTWh1iu/8ujURbwkJBgbgFWe3sTNCHdIuEvPwZuuN0nTUr2yawXahpgdEK7FOZUlW254Rp7AyDYJdjg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.0/mode/javascript/javascript.min.js" integrity="sha512-DJ/Flq7rxJDDhgkO49H/rmidX44jmxWot/ku3c+XXEF9XFal78KIpu7w6jEaQhK4jli1U3/yOH+Rp3cIIEYFPQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+        <script type="importmap">
+            {
+                "imports": {
+                    "pixi.js": "https://cdn.jsdelivr.net/npm/pixi.js@8/dist/pixi.min.mjs",
+                    "@pixi/sound": "../dist/pixi-sound.mjs"
+                }
+            }
+        </script>
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="wrap">
+                <a class="brand" href="../"><img src="resources/logo.svg" alt="PixiJS" width="76" height="26"> Sound</a>
+                <nav aria-label="Site">
+                    <a href="getting-started.html" aria-current="page">Getting started</a>
+                    <a href="index.html">Examples</a>
+                    <a href="../docs/index.html">API</a>
+                    <a href="https://github.com/pixijs/sound">GitHub</a>
+                </nav>
+            </div>
+        </header>
+        <main class="wrap">
+            <h1>Getting started</h1>
+            <p>Add music and sound effects to a PixiJS app.</p>
+            <div class="with-toc">
+                <nav class="toc" aria-label="On this page">
+                    <ul>
+                        <li><a href="#install">Install</a></li>
+                        <li><a href="#play">Play a sound</a></li>
+                        <li><a href="#click">Wait for a click</a></li>
+                        <li><a href="#control">Change the volume, loop and speed</a></li>
+                        <li><a href="#channels">Separate music from effects</a></li>
+                        <li><a href="#music">Stream long music</a></li>
+                        <li><a href="#no-sound">If there's no sound</a></li>
+                        <li><a href="#next">Next steps</a></li>
+                    </ul>
+                </nav>
+                <div>
+                    <section id="install">
+<h2>Install</h2>
+<p>You need a PixiJS 8 project. If you don't have one, <code>npm create pixi.js@latest</code> makes one. Then add the package:</p>
+<div class="code" data-lang="text"><pre><code>npm install @pixi/sound</code></pre></div>
+                    </section>
+                    <section id="play">
+<h2>Play a sound</h2>
+<p>Importing <code>@pixi/sound</code> teaches <code>Assets</code> to load audio. Give each sound an alias, load it, and play it by that alias:</p>
+<div class="code" data-run><pre><code>import { sound } from '@pixi/sound';
+import { Assets } from 'pixi.js';
+
+Assets.add({ alias: 'bird', src: 'resources/bird.mp3' });
+await Assets.load('bird');
+
+sound.play('bird');</code></pre></div>
+<p>You can edit the code on this page before you run it.</p>
+                    </section>
+                    <section id="click">
+<h2>Wait for a click</h2>
+<p>Browsers don't let a page make noise until the user has clicked or tapped it. The library starts the audio for you on the first click, so all you need is something to click, such as a start button:</p>
+<div class="code"><pre><code>import { sound } from '@pixi/sound';
+import { Application, Assets, Text } from 'pixi.js';
+
+const app = new Application();
+await app.init({ resizeTo: window });
+document.body.appendChild(app.canvas);
+
+await Assets.load({ alias: 'music', src: 'music.mp3' });
+
+const start = new Text({ text: 'Click to start', style: { fill: 'white' } });
+start.eventMode = 'static';
+start.once('pointertap', () =&gt; {
+  start.destroy();
+  sound.play('music', { loop: true });
+});
+app.stage.addChild(start);</code></pre></div>
+<p class="note">Sounds played before that click wait for it, then all start at once. Don't play effects until the user has clicked.</p>
+                    </section>
+                    <section id="control">
+<h2>Change the volume, loop and speed</h2>
+<p>Set them for one play:</p>
+<div class="code" data-run><pre><code>import { sound } from '@pixi/sound';
+import { Assets } from 'pixi.js';
+
+await Assets.load({ alias: 'boing', src: 'resources/boing.mp3' });
+
+sound.play('boing', {
+  volume: 0.5,
+  speed: 1.5,
+  complete: () =&gt; console.log('Finished'),
+});</code></pre></div>
+<p>Or for every play of a sound, which also changes what's already playing:</p>
+<div class="code" data-run><pre><code>import '@pixi/sound';
+import { Assets } from 'pixi.js';
+
+const music = await Assets.load({ alias: 'music', src: 'resources/loops/loop1.mp3' });
+
+music.loop = true;
+music.volume = 0.5;
+music.play();</code></pre></div>
+<p>To stop, pause or resume a sound, use <code>sound.stop('music')</code>, <code>sound.pause('music')</code> and <code>sound.resume('music')</code>.</p>
+                    </section>
+                    <section id="channels">
+<h2>Separate music from effects</h2>
+<p>Most games have one volume slider for music and one for effects. Put each sound in a channel with <code>data</code>, which takes any <a href="../docs/Options.html">sound option</a> except <code>url</code> and <code>preload</code>:</p>
+<div class="code" data-run><pre><code>import { sound } from '@pixi/sound';
+import { Assets } from 'pixi.js';
+
+Assets.add({
+  alias: 'music',
+  src: 'resources/loops/loop2.mp3',
+  data: { channel: 'music', loop: true },
+});
+Assets.add({
+  alias: 'bird',
+  src: 'resources/bird.mp3',
+  data: { channel: 'effects' },
+});
+await Assets.load(['music', 'bird']);
+
+sound.channel('music').volume = 0.3;
+sound.channel('effects').volume = 1;
+
+sound.play('music');
+sound.play('bird');</code></pre></div>
+<p>You can also mute, pause and stop a channel. Try it in the <a href="channels.html">channels example</a>.</p>
+                    </section>
+                    <section id="music">
+<h2>Stream long music</h2>
+<p>A sound is normally downloaded and decoded in full before it plays. That's right for effects, but slow for a long track. Set <code>streaming</code> to start it while it downloads:</p>
+<div class="code"><pre><code>Assets.add({
+  alias: 'music',
+  src: 'music.mp3',
+  data: { channel: 'music', loop: true, streaming: true },
+});</code></pre></div>
+                    </section>
+                    <section id="no-sound">
+<h2>If there's no sound</h2>
+<ul>
+<li>Click the page. Audio is blocked until you do.</li>
+<li>Click back into the page if you were in the developer tools. All sound pauses when the window loses focus, unless you set <code>sound.disableAutoPause = true</code>.</li>
+<li>Check the alias. Playing one that doesn't exist only logs a message in the console.</li>
+<li>On an iPhone, turn off silent mode.</li>
+</ul>
+                    </section>
+                    <section id="next">
+<h2>Next steps</h2>
+<ul>
+<li>Play more examples in <a href="index.html">Basics</a>.</li>
+<li>Pack short sounds into one file with <a href="sprites.html">sprites</a>.</li>
+<li>Add reverb, panning and more with <a href="filters.html">filters</a>.</li>
+<li>Look up every option in the <a href="../docs/index.html">API docs</a>.</li>
+</ul>
+                    </section>
+                </div>
+            </div>
+        </main>
+        <footer class="site-footer">
+            <div class="wrap">PixiJS Sound is <a href="https://github.com/pixijs/sound/blob/main/LICENSE">MIT licensed</a>.</div>
+        </footer>
+        <script type="module" src="client/site.js"></script>
+    </body>
+</html>

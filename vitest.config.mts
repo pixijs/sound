@@ -4,6 +4,7 @@ import { defineConfig } from 'vitest/config';
 import { slowRoute } from './test/slow-route.mts';
 
 export default defineConfig({
+    appType: 'mpa',
     // Serves the slow files the streaming tests use
     plugins: [slowRoute()],
     test: {

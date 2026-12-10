@@ -5,9 +5,8 @@ export default [
     {
         files: ['examples/client/**'],
         languageOptions: {
-            globals: { PIXI: 'readonly', jQuery: 'readonly', hljs: 'readonly', sortable: 'readonly' },
+            globals: { CodeMirror: 'readonly' },
         },
-        rules: { 'func-names': 0, 'no-eval': 0 },
     },
     {
         // Tests call play() without awaiting it: it only returns a promise while the sound loads
