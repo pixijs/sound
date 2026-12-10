@@ -1,48 +1,41 @@
-const $$ = document.querySelectorAll.bind(document);
+import { Ticker } from 'pixi.js';
+import { filters, sound } from '@pixi/sound';
 
-PIXI.sound.add('music', { url: 'resources/musical.mp3', loop: true, singleInstance: true, channel: 'music' });
-PIXI.sound.add({ bird: 'resources/bird.mp3', car: 'resources/car.mp3' }, { channel: 'sfx' });
+sound.add('music', { url: 'resources/musical.mp3', loop: true, singleInstance: true, channel: 'music' });
+sound.add({ bird: 'resources/bird.mp3', car: 'resources/car.mp3' }, { channel: 'sfx' });
 
-const panels = $$('[data-channel]');
-
-for (let i = 0; i < panels.length; i++)
+for (const panel of document.querySelectorAll('[data-channel]'))
 {
-    const panel = panels[i];
-    const channel = PIXI.sound.channel(panel.getAttribute('data-channel'));
+    const channel = sound.channel(panel.dataset.channel);
     const status = panel.querySelector('.status');
-    const plays = panel.querySelectorAll('[data-sound]');
+    const volume = panel.querySelector('.field');
 
-    for (let j = 0; j < plays.length; j++)
+    for (const button of panel.querySelectorAll('[data-sound]'))
     {
-        plays[j].addEventListener('click', function ()
-        {
-            PIXI.sound.play(this.getAttribute('data-sound'));
-        });
+        button.addEventListener('click', () => sound.play(button.dataset.sound));
     }
-    panel.querySelector('.stop').addEventListener('click', function ()
+    panel.querySelector('.stop').addEventListener('click', () => channel.stop());
+    volume.querySelector('input').addEventListener('input', (event) =>
     {
-        channel.stop();
+        channel.volume = Number(event.target.value);
+        volume.querySelector('output').textContent = event.target.value;
     });
-    panel.querySelector('.volume').addEventListener('input', function ()
+    panel.querySelector('.muted').addEventListener('change', (event) =>
     {
-        channel.volume = parseFloat(this.value);
+        channel.muted = event.target.checked;
     });
-    panel.querySelector('.muted').addEventListener('change', function ()
+    panel.querySelector('.paused').addEventListener('change', (event) =>
     {
-        channel.muted = this.checked;
+        channel.paused = event.target.checked;
     });
-    panel.querySelector('.paused').addEventListener('change', function ()
+    panel.querySelector('.filter').addEventListener('change', (event) =>
     {
-        channel.paused = this.checked;
+        channel.filters = event.target.checked ? [new filters.TelephoneFilter()] : [];
     });
-    panel.querySelector('.filter').addEventListener('change', function ()
-    {
-        channel.filters = this.checked ? [new PIXI.sound.filters.TelephoneFilter()] : [];
-    });
-    PIXI.Ticker.shared.add(function ()
+    Ticker.shared.add(() =>
     {
         status.textContent = channel.isPlaying ? 'playing' : 'stopped';
+        status.classList.toggle('on', channel.isPlaying);
     });
 }
-
-hljs.initHighlightingOnLoad();
+Ticker.shared.start();

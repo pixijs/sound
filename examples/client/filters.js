@@ -1,137 +1,133 @@
-const $ = document.querySelector.bind(document);
-const $$ = document.querySelectorAll.bind(document);
+import { filters, sound } from '@pixi/sound';
 
-const sound = PIXI.sound.add('music', {
-    url: 'resources/musical.mp3',
-    singleInstance: true,
-    loop: true,
-});
+const GAIN = { min: -40, max: 40, step: 1, value: 0 };
 
-const allFilters = [];
-const allFiltersMap = {};
-let controller;
-
-$('#play').addEventListener('click', function ()
-{
-    sound.play();
-});
-
-$('#stop').addEventListener('click', function ()
-{
-    sound.stop();
-});
-
-try
-{
-    sortable('.filter-list', {
-        forcePlaceholderSize: true,
-        handle: '.handle',
-    })[0].addEventListener('sortupdate', function (e)
+const list = [
+    { name: 'TelephoneFilter', params: [] },
+    { name: 'DistortionFilter', params: [{ prop: 'amount', label: 'Amount', min: 0, max: 1, step: 0.01, value: 0.5 }] },
+    { name: 'StereoFilter', params: [{ prop: 'pan', label: 'Pan', min: -1, max: 1, step: 0.1, value: -1 }] },
+    { name: 'MonoFilter', params: [] },
     {
-        const ul = e.detail.startparent;
+        name: 'ReverbFilter',
+        params: [
+            { prop: 'seconds', label: 'Seconds', min: 1, max: 10, step: 1, value: 3 },
+            { prop: 'decay', label: 'Decay', min: 0, max: 10, step: 0.5, value: 2 },
+        ],
+    },
+    {
+        name: 'EqualizerFilter',
+        params: [
+            { prop: 'f32', label: '32 Hz', ...GAIN },
+            { prop: 'f64', label: '64 Hz', ...GAIN },
+            { prop: 'f125', label: '125 Hz', ...GAIN },
+            { prop: 'f250', label: '250 Hz', ...GAIN },
+            { prop: 'f500', label: '500 Hz', ...GAIN },
+            { prop: 'f1k', label: '1 kHz', ...GAIN },
+            { prop: 'f2k', label: '2 kHz', ...GAIN },
+            { prop: 'f4k', label: '4 kHz', ...GAIN },
+            { prop: 'f8k', label: '8 kHz', ...GAIN },
+            { prop: 'f16k', label: '16 kHz', ...GAIN },
+        ],
+    },
+];
 
-        for (let j = 0; j < ul.children.length; j++)
-        {
-            const li = ul.children[j];
+const element = document.querySelector('.filters');
+const output = document.querySelector('#output');
 
-            allFiltersMap[li.getAttribute('data-id')].index = j;
-        }
-        refresh();
-    });
-}
-catch
-{
-    // Sortable not supported in this browser
-}
-
-const checks = $$('.filter');
-
-for (let k = 0; k < checks.length; k++)
-{
-    const filter = checks[k];
-
-    controller = {
-        name: filter.getAttribute('data-id'),
-        filter: new PIXI.sound.filters[filter.getAttribute('data-id')](),
-        index: k,
-        enabled: false,
-    };
-    allFiltersMap[filter.getAttribute('data-id')] = controller;
-    allFilters.push(controller);
-    filter.addEventListener('change', toggle.bind(null, controller));
-}
-
-function toggle(ctrl, e)
-{
-    ctrl.enabled = e.currentTarget.checked;
-    refresh();
-}
-
-const output = $('#output');
-const ranges = $$('input[type="range"]');
+const music = sound.add('music', { url: 'resources/musical.mp3', loop: true, singleInstance: true, preload: true });
 
 function refresh()
 {
-    for (let n = 0; n < ranges.length; n++)
-    {
-        const range = ranges[n];
+    const enabled = list.filter((item) => item.enabled);
+    const code = enabled.map(({ name, params }) =>
+        `    new filters.${name}(${params.map(({ value }) => value).join(', ')}),`);
 
-        controller = allFiltersMap[range.getAttribute('data-id')];
-        if (controller.enabled)
-        {
-            controller.filter[range.getAttribute('data-prop')] = parseFloat(range.value);
-        }
-    }
-
-    let buffer = 'const sound = PIXI.sound.add(\'music\', '
-        + '{ url: \'resources/musical.mp3\', singleInstance: true, loop: true });\n';
-    const inserts = [];
-
-    sound.filters = allFilters.sort(function (a, b)
-    {
-        return a.index - b.index;
-    }).filter(function (ctrl)
-    {
-        return ctrl.enabled;
-    }).map(function (ctrl)
-    {
-        const args = [];
-        let show = false;
-
-        for (let m = 0; m < ranges.length; m++)
-        {
-            const range1 = ranges[m];
-
-            if (range1.getAttribute('data-id') !== ctrl.name)
-            {
-                continue;
-            }
-            if (range1.value !== range1.getAttribute('data-default'))
-            {
-                show = true;
-            }
-            args[parseInt(range1.getAttribute('data-index'), 10)] = range1.value;
-        }
-        inserts.push(`new PIXI.sound.filters.${ctrl.name}(${show ? args.join(', ') : ''})`);
-
-        return ctrl.filter;
-    });
-    if (inserts.length)
-    {
-        const nl = inserts.length > 1 ? '\n' : '';
-        const spacer = inserts.length > 1 ? '  ' : '';
-
-        buffer += `sound.filters = [${nl}${spacer}${inserts.join(`,\n${spacer}`)}${nl}];\n`;
-    }
-    buffer += 'sound.play();';
-    output.innerHTML = buffer;
-    hljs.highlightBlock(output);
+    music.filters = enabled.map(({ filter }) => filter);
+    output.textContent = [
+        `import { ${enabled.length ? 'filters, ' : ''}sound } from '@pixi/sound';`,
+        '',
+        `const music = sound.add('music', { url: 'resources/musical.mp3', loop: true });`,
+        '',
+        ...(code.length ? ['music.filters = [', ...code, '];'] : []),
+        'music.play();',
+    ].join('\n');
 }
 
-refresh();
-
-for (let i = 0; i < ranges.length; i++)
+function createSlider(item, param)
 {
-    ranges[i].addEventListener('change', refresh, false);
-    ranges[i].addEventListener('input', refresh, false);
+    const label = document.createElement('label');
+    const input = document.createElement('input');
+    const value = document.createElement('output');
+
+    label.className = 'field';
+    Object.assign(input, { type: 'range', min: param.min, max: param.max, step: param.step });
+    input.value = param.value;
+    value.textContent = param.value;
+    label.append(param.label, input, value);
+
+    input.addEventListener('input', () =>
+    {
+        value.textContent = input.value;
+    });
+    // Building a reverb is slow
+    input.addEventListener('change', () =>
+    {
+        param.value = Number(input.value);
+        item.filter[param.prop] = param.value;
+        refresh();
+    });
+
+    return label;
 }
+
+for (const item of list)
+{
+    const row = document.createElement('li');
+    const head = document.createElement('div');
+    const label = document.createElement('label');
+    const checkbox = document.createElement('input');
+    const up = document.createElement('button');
+
+    item.filter = new filters[item.name](...item.params.map(({ value }) => value));
+    row.className = 'panel';
+    head.className = 'filter-head';
+    checkbox.type = 'checkbox';
+    label.append(checkbox, item.name);
+    up.className = 'button';
+    up.textContent = 'Move up';
+    up.setAttribute('aria-label', `Move ${item.name} up`);
+    head.append(label, up);
+    row.append(head);
+
+    if (item.params.length)
+    {
+        const params = document.createElement('div');
+
+        params.className = 'filter-params';
+        params.append(...item.params.map((param) => createSlider(item, param)));
+        row.append(params);
+    }
+    element.append(row);
+
+    checkbox.addEventListener('change', () =>
+    {
+        item.enabled = checkbox.checked;
+        refresh();
+    });
+    up.addEventListener('click', () =>
+    {
+        const index = list.indexOf(item);
+
+        if (index > 0)
+        {
+            list.splice(index - 1, 0, ...list.splice(index, 1));
+            row.previousElementSibling.before(row);
+            up.focus();
+            refresh();
+        }
+    });
+}
+
+document.querySelector('#play').addEventListener('click', () => music.play());
+document.querySelector('#stop').addEventListener('click', () => music.stop());
+refresh();

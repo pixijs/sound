@@ -28,6 +28,7 @@
     "release": "xs bump && npm test && xs deploy,publish,git-push"
   },
   "extensionConfig": {
+    "deployFiles": "{.nojekyll,index.html,{dist,examples,docs}/**}",
     "lint": [
       "test",
       "src",

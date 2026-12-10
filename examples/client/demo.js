@@ -1,130 +1,80 @@
-const manifest = [
-    { alias: 'loop1', src: 'resources/loops/loop1.{opus,mp3}' },
-    { alias: 'loop2', src: 'resources/loops/loop2.{opus,mp3}' },
-    { alias: 'loop3', src: 'resources/loops/loop3.{opus,mp3}' },
-    { alias: 'loop4', src: 'resources/loops/loop4.{opus,mp3}' },
-    { alias: 'bird', src: 'resources/bird.mp3' },
-    { alias: 'boing', src: 'resources/boing.mp3' },
-    { alias: 'buzzer', src: 'resources/buzzer.mp3' },
-    { alias: 'car', src: 'resources/car.mp3' },
-    { alias: 'chime', src: 'resources/chime.mp3' },
-    { alias: 'success', src: 'resources/success.mp3' },
-    { alias: 'sword', src: 'resources/sword.mp3' },
-    { alias: 'whistle', src: 'resources/whistle.mp3' },
-];
+import { Assets } from 'pixi.js';
+import { sound } from '@pixi/sound';
 
-PIXI.Assets.addBundle('demo', manifest);
-PIXI.Assets.loadBundle('demo').then(() =>
+const pads = [...document.querySelectorAll('.pad')];
+const loops = pads.filter((pad) => pad.classList.contains('loop'));
+
+Assets.addBundle('demo', pads.map(({ dataset }) => ({
+    alias: dataset.sound,
+    src: dataset.src,
+})));
+await Assets.loadBundle('demo');
+
+for (const pad of pads)
 {
-    const plays = document.querySelectorAll('button[data-sound]');
+    const loop = loops.includes(pad);
+    const alias = pad.dataset.sound;
+    const progress = pad.querySelector('progress');
 
-    for (let i = 0; i < plays.length; i++)
+    pad.disabled = false;
+    pad.addEventListener('click', () =>
     {
-        const button = plays[i];
-
-        if ('ontouchstart' in window)
+        if (loop && sound.find(alias).isPlaying)
         {
-            button.addEventListener('touchstart', play, false);
+            sound.stop(alias);
+
+            return;
         }
-        else
-        {
-            button.addEventListener('mousedown', play, false);
-        }
-    }
-});
 
-function play(event)
-{
-    const button = event.currentTarget;
-    const sound = PIXI.Assets.get(button.getAttribute('data-sound'));
-    const loop = !!button.getAttribute('data-loop');
-    const playing = !parseInt(button.getAttribute('data-playing'), 10);
-
-    if (loop)
-    {
-        togglePlaying(button);
-        sound.stop();
-        progressBar(button, 0);
-    }
-    if (playing)
-    {
-        const instance = sound.play({
-            loop,
-            singleInstance: loop,
-        });
-
-        instance.on('progress', function (progress)
+        const instance = sound.play(alias, { loop, singleInstance: loop });
+        const clear = () =>
         {
-            progressBar(button, progress);
-        });
-        instance.on('end', function ()
+            progress.value = 0;
+            pad.removeAttribute('aria-pressed');
+        };
+
+        pad.setAttribute('aria-pressed', 'true');
+        instance.on('progress', (value) =>
         {
-            progressBar(button, 0);
+            progress.value = value;
         });
-    }
+        instance.on('end', clear);
+        instance.on('stop', clear);
+    });
 }
 
-function togglePlaying(button)
+function onInput(selector, callback)
 {
-    const playing = !parseInt(button.getAttribute('data-playing'), 10);
+    const field = document.querySelector(selector);
 
-    button.className = button.className.replace(/ (play|stop) btn\-(info|default)/, '');
-    button.className += playing ? ' stop btn-info' : ' play btn-default';
-    button.setAttribute('data-playing', playing ? 1 : 0);
-}
-
-function progressBar(button, progress)
-{
-    const bar = button.querySelector('.progress-bar');
-
-    bar.style.width = `${progress * 100}%`;
-}
-
-document.querySelector('#volume').addEventListener('input', function ()
-{
-    PIXI.sound.volumeAll = Math.max(0,
-        Math.min(1, parseFloat(this.value)),
-    );
-});
-
-document.querySelector('#speed').addEventListener('input', function ()
-{
-    PIXI.sound.speedAll = Math.max(0,
-        Math.min(1, parseFloat(this.value)),
-    );
-});
-
-document.querySelector('#stop').addEventListener('click', function ()
-{
-    PIXI.sound.stopAll();
-    const plays = document.querySelectorAll('button[data-sound]');
-
-    for (let i = 0; i < plays.length; i++)
+    field.querySelector('input').addEventListener('input', (event) =>
     {
-        const button = plays[i];
+        callback(Number(event.target.value));
+        field.querySelector('output').textContent = event.target.value;
+    });
+}
 
-        if (button.getAttribute('data-playing') === '1')
-        {
-            togglePlaying(button);
-        }
-        progressBar(button, 0);
-    }
-});
-
-document.querySelector('#paused').addEventListener('click', function ()
+onInput('#volume', (volume) =>
 {
-    const paused = PIXI.sound.togglePauseAll();
-
-    this.className = this.className.replace(/\b(on|off)/g, '');
-    this.className += paused ? 'on' : 'off';
+    sound.volumeAll = volume;
 });
-
-document.querySelector('#muted').addEventListener('click', function ()
+onInput('#speed', (speed) =>
 {
-    const muted = PIXI.sound.toggleMuteAll();
-
-    this.className = this.className.replace(/ (on|off)/g, ' ');
-    this.className += muted ? 'on' : 'off';
+    sound.speedAll = speed;
 });
 
-hljs.initHighlightingOnLoad();
+document.querySelector('#stop').addEventListener('click', () => sound.stopAll());
+document.querySelector('#paused').addEventListener('click', (event) =>
+{
+    const paused = sound.togglePauseAll();
+
+    event.currentTarget.textContent = paused ? 'Resume all' : 'Pause all';
+    event.currentTarget.setAttribute('aria-pressed', String(paused));
+});
+document.querySelector('#muted').addEventListener('click', (event) =>
+{
+    const muted = sound.toggleMuteAll();
+
+    event.currentTarget.textContent = muted ? 'Unmute all' : 'Mute all';
+    event.currentTarget.setAttribute('aria-pressed', String(muted));
+});

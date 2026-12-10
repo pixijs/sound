@@ -127,7 +127,7 @@ Volume, mute, speed, loop, pause, channels and the sound's and channel's filters
 
 ### Browser Usage
 
-If you're using a `<script>` element to import `@pixi/sound` into your project, then the SoundLibrary object is `PIXI.sound` global. In the browser bundle, the named exports are also available on that global, which is why the [examples](https://pixijs.io/sound/examples/index.html) use `PIXI.sound.Sound` and `PIXI.sound.filters`.
+If you're using a `<script>` element to import `@pixi/sound` into your project, then the SoundLibrary object is `PIXI.sound` global. In the browser bundle, the named exports are also available on that global, such as `PIXI.sound.Sound` and `PIXI.sound.filters`.
 
 ```html
 <!-- PixiJS must be imported before @pixi/sound -->
@@ -169,11 +169,12 @@ document.addEventListener('keydown', () =>
 ### Resources
 
 * [Releases](https://github.com/pixijs/sound/releases)
+* [Getting started](https://pixijs.io/sound/examples/getting-started.html)
 * [Basics](https://pixijs.io/sound/examples/index.html)
 * [Sprites](https://pixijs.io/sound/examples/sprites.html)
 * [Filters](https://pixijs.io/sound/examples/filters.html)
 * [Channels](https://pixijs.io/sound/examples/channels.html)
-* [Demo](https://pixijs.io/sound/examples/demo.html)
+* [Soundboard](https://pixijs.io/sound/examples/demo.html)
 * [API Documentation](https://pixijs.io/sound/docs/index.html)
 
 ## Running the Tests
