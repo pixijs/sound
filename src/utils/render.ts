@@ -23,7 +23,6 @@ interface RenderOptions
 
 /**
  * Render image as Texture. **Only supported with WebAudio**
- * @memberof utils
  * @param sound - Instance of sound to render
  * @param options - Custom rendering options
  * @return Result texture

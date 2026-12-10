@@ -1,6 +1,6 @@
 /**
  * Utilities that work with sounds.
- * @namespace utils
+ * @module
  */
 export * from './playOnce';
 export * from './render';

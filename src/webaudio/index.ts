@@ -1,6 +1,6 @@
 /**
- * Classes supporting non-WebAudio based browsers.
- * @namespace webaudio
+ * Classes supporting WebAudio based browsers.
+ * @module
  */
 export * from './WebAudioContext';
 export * from './WebAudioInstance';

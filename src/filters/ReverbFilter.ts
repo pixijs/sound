@@ -4,8 +4,6 @@ import { Filter } from './Filter';
 /**
  * Filter for adding reverb. Refactored from
  * https://github.com/web-audio-components/simple-reverb/
- *
- * @memberof filters
  */
 class ReverbFilter extends Filter
 {

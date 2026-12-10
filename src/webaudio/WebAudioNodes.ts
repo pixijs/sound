@@ -11,9 +11,6 @@ interface SourceClone
     gain: GainNode;
 }
 
-/**
- * @memberof webaudio
- */
 class WebAudioNodes extends Filterable
 {
     /**

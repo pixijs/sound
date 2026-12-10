@@ -4,8 +4,6 @@ import { Filter } from './Filter';
 
 /**
  * Filter for adding Stereo panning.
- *
- * @memberof filters
  */
 class StereoFilter extends Filter
 {

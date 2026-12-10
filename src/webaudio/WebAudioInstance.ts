@@ -9,7 +9,6 @@ let id = 0;
 
 /**
  * A single play instance that handles the AudioBufferSourceNode.
- * @memberof webaudio
  * @extends PIXI.EventEmitter
  */
 class WebAudioInstance extends EventEmitter implements IMediaInstance

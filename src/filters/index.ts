@@ -7,7 +7,7 @@
  *   new filters.StereoFilter(-1),
  *   new filters.ReverbFilter()
  * ];
- * @namespace filters
+ * @module
  */
 export * from './DistortionFilter';
 export * from './EqualizerFilter';

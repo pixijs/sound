@@ -131,19 +131,10 @@ class SoundLibrary
     }
 
     /**
-     * Register an existing sound with the library cache.
-     * @method add
-     * @instance
-     * @param {string} alias - The sound alias reference.
-     * @param {Sound} sound - Sound reference to use.
-     * @return {Sound} Instance of the Sound object.
-     */
-
-    /**
-     * Adds a new sound by alias.
+     * Adds a new sound by alias, or registers an existing one.
      * @param alias - The sound alias reference.
-     * @param {ArrayBuffer|AudioBuffer|String|Options|HTMLAudioElement} options - Either the path or url to the source file.
-     *        or the object of options to use.
+     * @param options - Either the path or url to the source file, the object of options to use,
+     *        or an existing sound.
      * @return Instance of the Sound object.
      */
     public add(alias: string, options: Options | string | ArrayBuffer | AudioBuffer | HTMLAudioElement | Sound): Sound;
@@ -159,9 +150,6 @@ class SoundLibrary
      */
     public add(map: SoundSourceMap, globalOptions?: Options): SoundMap;
 
-    /**
-     * @ignore
-     */
     public add(source: string | SoundSourceMap,
         sourceOptions?: Options | string | ArrayBuffer | AudioBuffer | HTMLAudioElement | Sound): any
     {
@@ -477,19 +465,8 @@ class SoundLibrary
 
     /**
      * Plays a sound.
-     * @method play
-     * @instance
-     * @param {string} alias - The sound alias reference.
-     * @param {string} sprite - The alias of the sprite to play.
-     * @return {IMediaInstance|Promise<IMediaInstance>|null} The sound instance, this cannot be reused
-     *         after it is done playing. Returns a Promise if the sound has not yet loaded, or `null`
-     *         if there's no sound with that alias or no sprite with that name.
-     */
-
-    /**
-     * Plays a sound.
      * @param alias - The sound alias reference.
-     * @param {PlayOptions|Function} options - The options or callback when done.
+     * @param options - The options, a callback when done, or the alias of the sprite to play.
      * @return The sound instance,
      *        this cannot be reused after it is done playing. Returns a Promise if the sound
      *        has not yet loaded. Returns `null` if there's no sound with that alias or no sprite

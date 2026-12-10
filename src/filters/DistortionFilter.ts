@@ -2,9 +2,7 @@ import { getInstance } from '../instance';
 import { Filter } from './Filter';
 
 /**
- * Filter for adding adding delaynode.
- *
- * @memberof filters
+ * Filter for adding distortion.
  */
 class DistortionFilter extends Filter
 {
