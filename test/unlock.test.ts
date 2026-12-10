@@ -92,7 +92,7 @@ const blur = (): boolean => globalThis.dispatchEvent(new Event('blur'));
 const focus = (): boolean => globalThis.dispatchEvent(new Event('focus'));
 const gesture = (type = 'mousedown'): boolean => document.dispatchEvent(new Event(type));
 
-// Only WebAudio has a locked state and blur auto-pause; HTMLAudioContext has neither (CHARTER ADR-8)
+// Only WebAudio has a locked state and blur auto-pause; HTMLAudioContext has neither
 for (const lag of [false, true])
 {
     describe(`WebAudioContext unlock (${lag ? 'when the state lags' : 'with the state as reported'})`, () =>

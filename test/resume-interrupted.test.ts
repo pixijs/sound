@@ -96,7 +96,7 @@ const focus = (): boolean => globalThis.dispatchEvent(new Event('focus'));
 const gesture = (type = 'mousedown'): boolean => document.dispatchEvent(new Event(type));
 
 // Only WebAudio has a context that the OS can stop, a locked state and blur auto-pause. HTMLAudioContext
-// has none of these (CHARTER ADR-8): WebKit pauses and plays the <audio> elements itself, and the
+// has none of these: WebKit pauses and plays the <audio> elements itself, and the
 // instance doesn't follow that
 for (const lag of [false, true])
 {
