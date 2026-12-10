@@ -56,12 +56,13 @@ interface Options
      */
     speed?: number;
     /**
-     * Global complete callback when play is finished.
+     * Called when a play ends, unless that play has its own `complete`.
      * @type {Function}
      */
     complete?: CompleteCallback | null;
     /**
-     * Call when finished loading. Called once with an error if loading or decoding fails.
+     * Call when finished loading, which `preload`, `autoPlay` or `play()` starts.
+     * Called once with an error if loading or decoding fails.
      * With WebAudio the error message names the file and the original error is in `cause`.
      * If no callback is given, the error is logged to the console instead.
      * Called once, even if `play()` is called while the sound is still loading.
@@ -138,7 +139,7 @@ interface PlayOptions
      */
     filters?: Filter[];
     /**
-     * When completed.
+     * When completed. Replaces the sound's own `complete`.
      * @type {Function}
      */
     complete?: CompleteCallback | null;
@@ -255,6 +256,9 @@ class Sound
     /** The play calls, after the first one, that are waiting for the sound to load. */
     private _preloadQueue: PendingPlay[] | null;
 
+    /** The `loaded` option, until it's called. */
+    private _loadedCallback: LoadedCallback | null | undefined;
+
     /** The callbacks waiting for the load in progress, or `null` when nothing is loading. */
     private _loadCallbacks: LoadedCallback[] | null;
 
@@ -364,9 +368,8 @@ class Sound
 
         this.media.init(this);
 
-        const complete = options.complete;
-
-        this._autoPlayOptions = complete ? { complete } : null;
+        this._autoPlayOptions = null;
+        this._loadedCallback = options.loaded;
         this.isLoaded = false;
         this._preloadQueue = null;
         this._loadCallbacks = null;
@@ -389,7 +392,7 @@ class Sound
 
         if (this.preload)
         {
-            this._preload(options.loaded);
+            this._preload();
         }
     }
 
@@ -631,7 +634,7 @@ class Sound
         const playOptions = withoutUndefined(options);
 
         options = {
-            complete: null,
+            complete: this.options.complete,
             loaded: null,
             sprite: null,
             end: null,
@@ -706,6 +709,12 @@ class Sound
 
                     for (const pending of queue)
                     {
+                        if (!this.media)
+                        {
+                            pending.reject(new Error('Sound was destroyed when it finished loading'));
+                            continue;
+                        }
+
                         const instance = this.play(pending.options) as IMediaInstance;
 
                         pending.options.loaded?.(null!, sound, instance);
@@ -801,7 +810,7 @@ class Sound
     }
 
     /** Starts the preloading of sound. */
-    private _preload(callback?: LoadedCallback | null): void
+    private _preload(callback?: LoadedCallback): void
     {
         // Already loading: wait for that load, don't start another
         if (this._loadCallbacks)
@@ -814,8 +823,9 @@ class Sound
             return;
         }
 
-        const callbacks: LoadedCallback[] = callback ? [callback] : [];
+        const callbacks = [this._loadedCallback, callback].filter((loaded) => !!loaded);
 
+        this._loadedCallback = null;
         // Set before load(), as an AudioBuffer source calls back straight away
         this._loadCallbacks = callbacks;
         this.media.load((err: Error, sound?: Sound, instance?: IMediaInstance) =>

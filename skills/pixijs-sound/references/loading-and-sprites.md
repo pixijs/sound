@@ -46,7 +46,7 @@ import { sound } from '@pixi/sound';
 await new Promise<void>((resolve, reject) => {
   sound.add('boss', {
     url: 'audio/boss.mp3',
-    preload: true, // needed for `loaded` to run
+    preload: true, // otherwise it waits for play()
     loaded: (err) => (err ? reject(err) : resolve()),
   });
 });
@@ -66,8 +66,8 @@ await new Promise<void>((resolve, reject) => {
 | `channel` | | Name of its channel. Can't be changed later. |
 | `streaming` | `false` | Play while downloading. See below. |
 | `sprites` | | See below. |
-| `loaded` | | Called once with an error or the sound. Needs `preload` or `autoPlay`. |
-| `complete` | | Called when the play started by `autoPlay` ends. |
+| `loaded` | | Called once with an error or the sound. Set `preload` too, or it waits for the first `play()`. |
+| `complete` | | Called when a play ends, unless that play has its own `complete`. |
 
 ## Formats
 
