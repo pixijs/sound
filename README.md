@@ -158,6 +158,14 @@ document.addEventListener('keydown', () =>
 });
 ```
 
+### AI Agents
+
+The package includes a [skill](https://agentskills.io) that teaches AI coding agents how to use it. To install it for your agent:
+
+```bash
+npx skills add https://github.com/pixijs/sound
+```
+
 ### Versions Compatibility
 
 | PixiJS | PixiJS Sound | Status |
