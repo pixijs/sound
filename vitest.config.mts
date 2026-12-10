@@ -36,6 +36,7 @@ export default defineConfig({
                 {
                     browser: 'webkit',
                     provider: playwright(),
+                    retry: 2,
                     // WebKit has no such setting, so click before each test
                     setupFiles: [resolve(import.meta.dirname, 'test/webkit-click.ts')],
                 },

@@ -430,9 +430,8 @@ for (const useLegacy of [false, true])
                 music.url = '/test/resources/missing.mp3';
                 music.play();
                 music.url = url;
-                await wait(300);
 
-                expect(rejections.map((error) => error.name)).toEqual(['NotSupportedError']);
+                await vi.waitFor(() => expect(rejections.map((error) => error.name)).toEqual(['NotSupportedError']));
             });
         }
     });
