@@ -153,7 +153,12 @@ for (const lag of [false, true])
         /** Stop the context behind the library's back, as iOS does on an app switch or a headphone unplug */
         const osStop = async (): Promise<void> =>
         {
+            // Wait for its statechange too, so a stub set up next doesn't change what that event reports
+            const changed = state() === 'suspended' ? undefined
+                : new Promise((resolve) => ac.addEventListener('statechange', resolve, { once: true }));
+
             await ac.suspend();
+            await changed;
             expect(state()).toBe('suspended');
             expect(ac.state).toBe('suspended');
         };
@@ -426,14 +431,15 @@ for (const lag of [false, true])
                     const resume = vi.spyOn(ac, 'resume').mockImplementationOnce(() =>
                         Promise.reject(new DOMException('Failed to start the audio device', 'InvalidStateError')));
 
+                    // A tap suspends first and resumes once that has settled
                     gesture('touchend');
-                    expect(resume).toHaveBeenCalledTimes(1);
+                    expect(await until(() => resume.mock.calls.length === 1)).toBe(true);
                     await settled(resume);
                     await wait(50);
                     expect(state()).toBe('suspended');
 
                     gesture('touchend');
-                    expect(resume).toHaveBeenCalledTimes(2);
+                    expect(await until(() => resume.mock.calls.length === 2)).toBe(true);
                     expect(await until(() => state() === 'running')).toBe(true);
                     expect(await advances()).toBe(true);
                     expect(stop()).toEqual([]);
