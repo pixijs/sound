@@ -3,7 +3,6 @@ import { type WebAudioContext } from './WebAudioContext';
 
 /**
  * Internal class for Web Audio abstractions and convenience methods.
- * @memberof webaudio
  */
 class WebAudioUtils
 {

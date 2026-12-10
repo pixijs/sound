@@ -2,14 +2,12 @@ import { getInstance } from '../instance';
 
 /**
  * Increment the alias for play once
- * @static
  * @default 0
  */
 let PLAY_ID = 0;
 
 /**
  * Create a new "Audio" stream based on given audio path and project uri; returns the audio object.
- * @memberof utils
  * @param url - Full path of the file to play.
  * @param {Function} callback - Callback when complete.
  * @return New audio element alias.

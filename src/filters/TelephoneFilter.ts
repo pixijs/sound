@@ -4,8 +4,6 @@ import { Filter } from './Filter';
 
 /**
  * Creates a telephone-sound filter.
- *
- * @memberof filters
  */
 class TelephoneFilter extends Filter
 {

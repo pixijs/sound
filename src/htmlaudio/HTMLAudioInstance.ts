@@ -8,7 +8,6 @@ let id = 0;
 
 /**
  * Instance which wraps the `<audio>` element playback.
- * @memberof htmlaudio
  * @extends PIXI.EventEmitter
  */
 class HTMLAudioInstance extends EventEmitter implements IMediaInstance

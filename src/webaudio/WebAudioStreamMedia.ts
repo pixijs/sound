@@ -9,7 +9,6 @@ import { WebAudioStreamInstance } from './WebAudioStreamInstance';
 /**
  * A sound that plays while it downloads, through an `<audio>` element connected to WebAudio.
  * Made by {@link Sound.from} for the `streaming` option.
- * @memberof webaudio
  */
 class WebAudioStreamMedia implements IMedia
 {

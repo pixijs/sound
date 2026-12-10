@@ -31,7 +31,6 @@ function decodeError(err: Error, url?: string): Error
 
 /**
  * Represents a single sound element. Can be used to play, pause, etc. sound instances.
- * @memberof webaudio
  */
 class WebAudioMedia implements IMedia
 {

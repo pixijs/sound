@@ -198,15 +198,15 @@ class Sound
      * `true` while the sound has instances and isn't paused with `pause()` or `paused`.
      * A paused channel, `pauseAll()` or the page losing focus holds the sound without changing it.
      * It's `false` once the sound is destroyed.
-     * @default false
      * @readonly
+     * @default false
      */
     public isPlaying: boolean;
 
     /**
      * true to start playing immediate after load.
-     * @default false
      * @readonly
+     * @default false
      */
     public autoPlay: boolean;
 
@@ -218,8 +218,8 @@ class Sound
 
     /**
      * `true` to immediately start preloading.
-     * @default false
      * @readonly
+     * @default false
      */
     public preload: boolean;
 
@@ -478,9 +478,6 @@ class Sound
      */
     public addSprites(data: SoundSpriteDataMap): SoundSprites;
 
-    /**
-     * @ignore
-     */
     public addSprites(source: string | SoundSpriteDataMap, data?: SoundSpriteData): any
     {
         if (typeof source === 'object')
@@ -578,8 +575,6 @@ class Sound
     /**
      * Play a sound sprite, which is a saved instance of a longer sound.
      * Similar to an image spritesheet.
-     * @method play
-     * @instance
      * @param alias - The unique name of the sound sprite.
      * @param {Function} callback - Callback when completed.
      * @return The sound instance,
@@ -592,8 +587,6 @@ class Sound
 
     /**
      * Plays the sound.
-     * @method play
-     * @instance
      * @param {Function|PlayOptions} source - Either completed function or play options.
      * @param {Function} callback - Callback when completed.
      * @return The sound instance,
@@ -605,7 +598,6 @@ class Sound
     public play(source?: string | PlayOptions | CompleteCallback,
         callback?: CompleteCallback): IMediaInstance | Promise<IMediaInstance>;
 
-    // Overloaded function
     public play(source?: string | PlayOptions | CompleteCallback,
         complete?: CompleteCallback): IMediaInstance | Promise<IMediaInstance>
     {

@@ -5,7 +5,6 @@ import { WebAudioMedia } from '../webaudio/WebAudioMedia';
 /**
  * Create a new sound for a sine wave-based tone at full scale (peaks at 1); use `volume` to make it quieter.
  * **Only supported with WebAudio**
- * @memberof utils
  * @param hertz - Frequency of sound.
  * @param seconds - Duration of sound in seconds.
  * @return New sound.

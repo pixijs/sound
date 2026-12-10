@@ -17,7 +17,6 @@ const GESTURES = ['mousedown', 'touchend', 'keydown'];
 
 /**
  * A single play of a streaming sound, which handles the `<audio>` element.
- * @memberof webaudio
  * @extends PIXI.EventEmitter
  */
 class WebAudioStreamInstance extends EventEmitter implements IMediaInstance

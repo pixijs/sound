@@ -7,7 +7,6 @@ import { HTMLAudioInstance } from './HTMLAudioInstance';
 
 /**
  * The fallback version of Sound which uses `<audio>` instead of WebAudio API.
- * @memberof htmlaudio
  * @extends PIXI.EventEmitter
  */
 class HTMLAudioMedia extends EventEmitter implements IMedia
