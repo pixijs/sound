@@ -83,8 +83,8 @@ Read the one for your job before writing the code.
 
 - `play()` returns a promise if the sound hasn't loaded, and `null` if the alias or sprite doesn't exist (the types leave out `null`). Load first, or `await` it: `const instance = await sound.play('coin')`. Awaiting works either way.
 - An instance is recycled once it ends or is stopped: the next `play()` of any sound can return the same object. Drop your reference when it's over, or a later `instance.stop()` can stop a different sound. See [instances](references/loading-and-sprites.md#instances-and-events).
-- The `complete` in a sound's own options only runs for `autoPlay`. Pass `complete` to `play()`. It doesn't run when the sound is stopped, replaced or removed, or while it loops.
-- The `loaded` in a sound's own options only runs with `preload: true` or `autoPlay: true`.
+- A `complete` passed to `play()` replaces the one in the sound's options. Neither runs when the sound is stopped, replaced or removed, or while it loops.
+- The `loaded` in a sound's own options doesn't start the download. Set `preload: true` too, or it waits for the first `play()`.
 - `volume` in `play()` is multiplied with the sound's volume, it doesn't replace it. `loop: false` in `play()` doesn't turn off a sound's `loop: true`.
 - `stop()` doesn't undo `pause()`. A sound that's paused, stopped and then played starts paused: call `resume()`.
 - `sound.add()` with an alias that's taken replaces the sound but doesn't stop the old one. Call `sound.remove(alias)` first.
