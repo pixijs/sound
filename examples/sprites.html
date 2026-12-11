@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <title>Sprites | PixiJS Sound</title>
+        <meta name="description" content="How to pack many short sounds into one file.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600&family=Roboto:wght@400;500&family=Roboto+Mono&display=swap">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.0/codemirror.min.css" integrity="sha512-CCnciBUnVXwa6IQT9q8EmGcarNit9GdKI5nJnj56B1iu0LuD13Qn/GZ+IUkrZROZaBdutN718NK6mIXdUjZGqg==" crossorigin="anonymous" referrerpolicy="no-referrer">
+        <link rel="stylesheet" href="css/site.css">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.0/codemirror.min.js" integrity="sha512-JpMCZgesTWh1iu/8ujURbwkJBgbgFWe3sTNCHdIuEvPwZuuN0nTUr2yawXahpgdEK7FOZUlW254Rp7AyDYJdjg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.0/mode/javascript/javascript.min.js" integrity="sha512-DJ/Flq7rxJDDhgkO49H/rmidX44jmxWot/ku3c+XXEF9XFal78KIpu7w6jEaQhK4jli1U3/yOH+Rp3cIIEYFPQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+        <script type="importmap">
+            {
+                "imports": {
+                    "pixi.js": "https://cdn.jsdelivr.net/npm/pixi.js@8/dist/pixi.min.mjs",
+                    "@pixi/sound": "../dist/pixi-sound.mjs"
+                }
+            }
+        </script>
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="wrap">
+                <a class="brand" href="../"><img src="resources/logo.svg" alt="PixiJS" width="76" height="26"> Sound</a>
+                <nav aria-label="Site">
+                    <a href="getting-started.html">Getting started</a>
+                    <a href="index.html" aria-current="page">Examples</a>
+                    <a href="../docs/index.html">API</a>
+                    <a href="https://github.com/pixijs/sound">GitHub</a>
+                </nav>
+            </div>
+        </header>
+        <main class="wrap">
+            <nav class="tabs" aria-label="Examples">
+                <a href="index.html">Basics</a>
+                <a href="sprites.html" aria-current="page">Sprites</a>
+                <a href="filters.html">Filters</a>
+                <a href="channels.html">Channels</a>
+                <a href="demo.html">Soundboard</a>
+            </nav>
+            <h1>Sprites</h1>
+            <p>A sound sprite is part of a longer file, like a frame of a spritesheet. Packing short sounds into one file means fewer downloads. Click the waveform or a name to play one.</p>
+            <canvas class="waveform" width="1080" height="120" aria-hidden="true"></canvas>
+            <div class="pads"></div>
+            <h2>Add sprites when loading</h2>
+            <p>Each one has a start and an end, in seconds.</p>
+            <div class="code" data-run><pre><code>import { sound } from '@pixi/sound';
+import { Assets } from 'pixi.js';
+
+Assets.add({
+  alias: 'effects',
+  src: 'resources/sprite.mp3',
+  data: {
+    sprites: {
+      'boss hit': { start: 3, end: 3.5 },
+      meow: { start: 8, end: 8.5 },
+    },
+  },
+});
+await Assets.load('effects');
+
+sound.play('effects', 'meow');</code></pre></div>
+            <h2>Add sprites later</h2>
+            <div class="code" data-run><pre><code>import { sound } from '@pixi/sound';
+
+const effects = sound.add('effects', 'resources/sprite.mp3');
+
+effects.addSprites('ping', { start: 10, end: 11 });
+effects.addSprites({
+  shot: { start: 17, end: 18 },
+  squit: { start: 19, end: 19.3 },
+});
+
+sound.play('effects', 'ping');</code></pre></div>
+        </main>
+        <footer class="site-footer">
+            <div class="wrap">PixiJS Sound is <a href="https://github.com/pixijs/sound/blob/main/LICENSE">MIT licensed</a>.</div>
+        </footer>
+        <script type="module" src="client/site.js"></script>
+        <script type="module" src="client/sprites.js"></script>
+    </body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <title>Channels | PixiJS Sound</title>
+        <meta name="description" content="Give music and effects their own volume, mute and pause.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600&family=Roboto:wght@400;500&family=Roboto+Mono&display=swap">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.0/codemirror.min.css" integrity="sha512-CCnciBUnVXwa6IQT9q8EmGcarNit9GdKI5nJnj56B1iu0LuD13Qn/GZ+IUkrZROZaBdutN718NK6mIXdUjZGqg==" crossorigin="anonymous" referrerpolicy="no-referrer">
+        <link rel="stylesheet" href="css/site.css">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.0/codemirror.min.js" integrity="sha512-JpMCZgesTWh1iu/8ujURbwkJBgbgFWe3sTNCHdIuEvPwZuuN0nTUr2yawXahpgdEK7FOZUlW254Rp7AyDYJdjg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.0/mode/javascript/javascript.min.js" integrity="sha512-DJ/Flq7rxJDDhgkO49H/rmidX44jmxWot/ku3c+XXEF9XFal78KIpu7w6jEaQhK4jli1U3/yOH+Rp3cIIEYFPQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+        <script type="importmap">
+            {
+                "imports": {
+                    "pixi.js": "https://cdn.jsdelivr.net/npm/pixi.js@8/dist/pixi.min.mjs",
+                    "@pixi/sound": "../dist/pixi-sound.mjs"
+                }
+            }
+        </script>
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="wrap">
+                <a class="brand" href="../"><img src="resources/logo.svg" alt="PixiJS" width="76" height="26"> Sound</a>
+                <nav aria-label="Site">
+                    <a href="getting-started.html">Getting started</a>
+                    <a href="index.html" aria-current="page">Examples</a>
+                    <a href="../docs/index.html">API</a>
+                    <a href="https://github.com/pixijs/sound">GitHub</a>
+                </nav>
+            </div>
+        </header>
+        <main class="wrap">
+            <nav class="tabs" aria-label="Examples">
+                <a href="index.html">Basics</a>
+                <a href="sprites.html">Sprites</a>
+                <a href="filters.html">Filters</a>
+                <a href="channels.html" aria-current="page">Channels</a>
+                <a href="demo.html">Soundboard</a>
+            </nav>
+            <h1>Channels</h1>
+            <p>A channel is a named group of sounds, such as music or effects. Each one has its own volume, mute, pause and filters.</p>
+            <div class="grid">
+                <div class="panel" data-channel="music">
+                    <h2>Music<span class="status">stopped</span></h2>
+                    <div class="buttons">
+                        <button type="button" class="button primary" data-sound="music">Play</button>
+                        <button type="button" class="button stop">Stop</button>
+                    </div>
+                    <label class="field">Volume <input type="range" min="0" max="1" step="0.01" value="1"><output>1</output></label>
+                    <div class="checks">
+                        <label><input class="muted" type="checkbox"> Muted</label>
+                        <label><input class="paused" type="checkbox"> Paused</label>
+                        <label><input class="filter" type="checkbox"> Telephone filter</label>
+                    </div>
+                </div>
+                <div class="panel" data-channel="sfx">
+                    <h2>Effects<span class="status">stopped</span></h2>
+                    <div class="buttons">
+                        <button type="button" class="button primary" data-sound="bird">Bird</button>
+                        <button type="button" class="button primary" data-sound="car">Car</button>
+                        <button type="button" class="button stop">Stop</button>
+                    </div>
+                    <label class="field">Volume <input type="range" min="0" max="1" step="0.01" value="1"><output>1</output></label>
+                    <div class="checks">
+                        <label><input class="muted" type="checkbox"> Muted</label>
+                        <label><input class="paused" type="checkbox"> Paused</label>
+                        <label><input class="filter" type="checkbox"> Telephone filter</label>
+                    </div>
+                </div>
+            </div>
+            <h2>Code</h2>
+            <p>A sound joins a channel by name. The channel is made the first time its name is used.</p>
+            <div class="code"><pre><code>import { filters, sound } from '@pixi/sound';
+
+sound.add('music', { url: 'music.mp3', loop: true, channel: 'music' });
+sound.add({ bird: 'bird.mp3', car: 'car.mp3' }, { channel: 'sfx' });
+
+const music = sound.channel('music');
+
+music.volume = 0.5;
+music.muted = true;
+music.paused = true;
+music.filters = [new filters.TelephoneFilter()];
+music.stop();
+console.log(music.isPlaying);</code></pre></div>
+        </main>
+        <footer class="site-footer">
+            <div class="wrap">PixiJS Sound is <a href="https://github.com/pixijs/sound/blob/main/LICENSE">MIT licensed</a>.</div>
+        </footer>
+        <script type="module" src="client/site.js"></script>
+        <script type="module" src="client/channels.js"></script>
+    </body>
+</html>

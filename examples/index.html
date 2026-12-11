@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <title>Basics | PixiJS Sound</title>
+        <meta name="description" content="Examples of how to load and play sounds with PixiJS Sound.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600&family=Roboto:wght@400;500&family=Roboto+Mono&display=swap">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.0/codemirror.min.css" integrity="sha512-CCnciBUnVXwa6IQT9q8EmGcarNit9GdKI5nJnj56B1iu0LuD13Qn/GZ+IUkrZROZaBdutN718NK6mIXdUjZGqg==" crossorigin="anonymous" referrerpolicy="no-referrer">
+        <link rel="stylesheet" href="css/site.css">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.0/codemirror.min.js" integrity="sha512-JpMCZgesTWh1iu/8ujURbwkJBgbgFWe3sTNCHdIuEvPwZuuN0nTUr2yawXahpgdEK7FOZUlW254Rp7AyDYJdjg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.0/mode/javascript/javascript.min.js" integrity="sha512-DJ/Flq7rxJDDhgkO49H/rmidX44jmxWot/ku3c+XXEF9XFal78KIpu7w6jEaQhK4jli1U3/yOH+Rp3cIIEYFPQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+        <script type="importmap">
+            {
+                "imports": {
+                    "pixi.js": "https://cdn.jsdelivr.net/npm/pixi.js@8/dist/pixi.min.mjs",
+                    "@pixi/sound": "../dist/pixi-sound.mjs"
+                }
+            }
+        </script>
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="wrap">
+                <a class="brand" href="../"><img src="resources/logo.svg" alt="PixiJS" width="76" height="26"> Sound</a>
+                <nav aria-label="Site">
+                    <a href="getting-started.html">Getting started</a>
+                    <a href="index.html" aria-current="page">Examples</a>
+                    <a href="../docs/index.html">API</a>
+                    <a href="https://github.com/pixijs/sound">GitHub</a>
+                </nav>
+            </div>
+        </header>
+        <main class="wrap">
+            <nav class="tabs" aria-label="Examples">
+                <a href="index.html" aria-current="page">Basics</a>
+                <a href="sprites.html">Sprites</a>
+                <a href="filters.html">Filters</a>
+                <a href="channels.html">Channels</a>
+                <a href="demo.html">Soundboard</a>
+            </nav>
+            <h1>Basics</h1>
+            <div class="with-toc">
+                <nav class="toc" aria-label="On this page">
+                    <ul>
+                        <li><a href="#section-playing">Playing</a></li>
+                        <li><a href="#section-preloading">Preloading</a></li>
+                        <li><a href="#section-filetypes">File types</a></li>
+                        <li><a href="#section-volume">Volume</a></li>
+                        <li><a href="#section-events">Events</a></li>
+                        <li><a href="#section-autopause">Auto-pause</a></li>
+                        <li><a href="#section-library">Library</a></li>
+                        <li><a href="#section-utils">Utilities</a></li>
+                        <li><a href="#section-stream">Recording</a></li>
+                    </ul>
+                </nav>
+                <div>
+                    <section id="section-playing">
+<h2>Playing</h2>
+<p>Create a sound from a file and play it. It isn't loaded yet, so it plays once it is.</p>
+<div class="code" data-run><pre><code>import { Sound } from '@pixi/sound';
+
+const boing = Sound.from('resources/boing.mp3');
+
+boing.play();</code></pre></div>
+<p>Or add it to the library, and play it by its alias from anywhere.</p>
+<div class="code" data-run><pre><code>import { sound } from '@pixi/sound';
+
+sound.add('bird', 'resources/bird.mp3');
+sound.play('bird');</code></pre></div>
+<p>Play part of it, at another volume, and find out when it ends.</p>
+<div class="code" data-run><pre><code>import { sound } from '@pixi/sound';
+
+sound.add('bird', 'resources/bird.mp3');
+sound.play('bird', {
+  volume: 0.3,
+  start: 0,
+  end: 1,
+  complete: () =&gt; console.log('Finished'),
+});</code></pre></div>
+<p>A sound can play over itself. Here it plays on the left, then the right.</p>
+<div class="code" data-run><pre><code>import { filters, sound } from '@pixi/sound';
+
+sound.add('bird', 'resources/bird.mp3');
+
+await sound.play('bird', { filters: [new filters.StereoFilter(-1)] });
+setTimeout(() =&gt; {
+  sound.play('bird', { filters: [new filters.StereoFilter(1)] });
+}, 300);</code></pre></div>
+                    </section>
+                    <section id="section-preloading">
+<h2>Preloading</h2>
+<p><code>Assets</code> loads sounds like any other file.</p>
+<div class="code" data-run><pre><code>import { sound } from '@pixi/sound';
+import { Assets } from 'pixi.js';
+
+Assets.add({ alias: 'bird', src: 'resources/bird.mp3' });
+await Assets.load('bird');
+
+sound.play('bird');</code></pre></div>
+<p>Without <code>Assets</code>, set <code>preload</code> to load the sound straight away. <code>loaded</code> runs when it's ready.</p>
+<div class="code" data-run><pre><code>import { Sound } from '@pixi/sound';
+
+Sound.from({
+  url: 'resources/bird.mp3',
+  preload: true,
+  loaded: (err, bird) =&gt; {
+    console.log(`Loaded, ${bird.duration} seconds long`);
+    bird.play();
+  },
+});</code></pre></div>
+                    </section>
+                    <section id="section-filetypes">
+<h2>File types</h2>
+<p>Not every browser plays every audio format. Give <code>Assets</code> a choice, and it picks one that works.</p>
+<div class="code" data-run><pre><code>import { sound } from '@pixi/sound';
+import { Assets } from 'pixi.js';
+
+Assets.add({ alias: 'applause', src: 'resources/applause.{ogg,mp3}' });
+await Assets.load('applause');
+
+sound.play('applause');</code></pre></div>
+<p>Without <code>Assets</code>, pass an array.</p>
+<div class="code" data-run><pre><code>import { sound } from '@pixi/sound';
+
+sound.add('applause', {
+  url: ['resources/applause.ogg', 'resources/applause.mp3'],
+});
+sound.play('applause');</code></pre></div>
+                    </section>
+                    <section id="section-volume">
+<h2>Volume</h2>
+<p>Set the volume when you create the sound, or later with its <code>volume</code>.</p>
+<div class="code" data-run><pre><code>import { Sound } from '@pixi/sound';
+
+const boing = Sound.from({ url: 'resources/boing.mp3', volume: 0.25 });
+
+await boing.play();
+setTimeout(() =&gt; {
+  boing.volume = 1;
+  boing.play();
+}, 1000);</code></pre></div>
+<p>Volumes multiply, so a play at 0.5 of a sound at 0.5 is heard at 0.25. <code>sound.volumeAll</code> changes everything.</p>
+                    </section>
+                    <section id="section-events">
+<h2>Events</h2>
+<p><code>play()</code> returns an instance, which has events. Wait for it, as it's a promise if the sound hasn't loaded.</p>
+<div class="code" data-run><pre><code>import { sound } from '@pixi/sound';
+
+sound.add('boing', 'resources/boing.mp3');
+
+const instance = await sound.play('boing');
+
+instance.on('progress', (progress) =&gt; {
+  console.log(`${Math.round(progress * 100)}%`);
+});
+instance.on('end', () =&gt; console.log('Finished'));</code></pre></div>
+                    </section>
+                    <section id="section-autopause">
+<h2>Auto-pause</h2>
+<p>All sound pauses when the window loses focus, and resumes when it's back. Run this, then switch to another tab.</p>
+<div class="code" data-run><pre><code>import { sound } from '@pixi/sound';
+
+sound.add('loop', { url: 'resources/loops/loop1.mp3', loop: true });
+sound.play('loop');</code></pre></div>
+<p>To keep playing, for example in an iframe, turn it off.</p>
+<div class="code" data-run><pre><code>import { sound } from '@pixi/sound';
+
+sound.disableAutoPause = true;
+sound.add('loop', { url: 'resources/loops/loop1.mp3', loop: true });
+sound.play('loop');</code></pre></div>
+                    </section>
+                    <section id="section-library">
+<h2>Library</h2>
+<p>Add many sounds at once.</p>
+<div class="code" data-run><pre><code>import { sound } from '@pixi/sound';
+
+sound.add({
+  boing: 'resources/boing.mp3',
+  bird: 'resources/bird.mp3',
+  mechanical: 'resources/mechanical.mp3',
+});
+sound.play('boing');
+sound.play('bird');
+sound.play('mechanical');</code></pre></div>
+<p>Then find them by alias.</p>
+<div class="code" data-run><pre><code>import { sound } from '@pixi/sound';
+
+sound.add('boing', 'resources/boing.mp3');
+await sound.play('boing');
+
+console.log('Exists:', sound.exists('boing'));
+console.log('Seconds:', sound.duration('boing'));
+console.log('Playing:', sound.find('boing').isPlaying);</code></pre></div>
+                    </section>
+                    <section id="section-utils">
+<h2>Utilities</h2>
+<p>Draw the waveform of a sound as a texture.</p>
+<canvas class="waveform" id="waveform" width="1024" height="128"></canvas>
+<div class="code" data-run><pre><code>import { utils } from '@pixi/sound';
+import { Application, Assets, Graphics, Sprite, Texture } from 'pixi.js';
+
+// Reuse the app between runs
+let app = globalThis.waveformApp;
+
+if (!app) {
+  app = globalThis.waveformApp = new Application();
+  await app.init({
+    canvas: document.querySelector('#waveform'),
+    width: 1024,
+    height: 128,
+    backgroundAlpha: 0,
+  });
+}
+app.stage.removeChildren();
+
+const applause = await Assets.load('resources/applause.mp3');
+const source = utils.render(applause, {
+  width: 1024,
+  height: 128,
+  fill: '#e91e63',
+});
+const playhead = new Graphics().rect(0, 0, 2, 128).fill('white');
+
+app.stage.addChild(new Sprite(new Texture(source)), playhead);
+
+applause.play().on('progress', (progress) =&gt; {
+  playhead.x = progress * 1024;
+});</code></pre></div>
+<p>Make a tone without a file.</p>
+<div class="code" data-run><pre><code>import { utils } from '@pixi/sound';
+
+const tone = utils.sineTone(523.25, 1);
+
+tone.volume = 0.3;
+tone.play();</code></pre></div>
+<p>Play a file once, then remove it.</p>
+<div class="code" data-run><pre><code>import { utils } from '@pixi/sound';
+
+utils.playOnce('resources/mechanical.mp3', () =&gt; console.log('Finished'));</code></pre></div>
+                    </section>
+                    <section id="section-stream">
+<h2>Recording</h2>
+<p>A <code>StreamFilter</code> gives you what's playing as a <code>MediaStream</code>, which you can record. Put it after the other filters to record what they do.</p>
+<div class="code" data-run><pre><code>import { filters, sound, Sound } from '@pixi/sound';
+import { Assets } from 'pixi.js';
+
+const recordFilter = new filters.StreamFilter();
+const recorder = new MediaRecorder(recordFilter.stream);
+
+sound.filtersAll = [new filters.TelephoneFilter(), recordFilter];
+
+recorder.ondataavailable = ({ data }) =&gt; {
+  console.log(`Recorded ${data.size} bytes, playing it back`);
+  sound.filtersAll = [];
+  Sound.from({ url: URL.createObjectURL(data), autoPlay: true });
+};
+
+const bird = await Assets.load('resources/bird.mp3');
+
+recorder.start();
+bird.play(() =&gt; recorder.stop());</code></pre></div>
+                    </section>
+                </div>
+            </div>
+        </main>
+        <footer class="site-footer">
+            <div class="wrap">PixiJS Sound is <a href="https://github.com/pixijs/sound/blob/main/LICENSE">MIT licensed</a>.</div>
+        </footer>
+        <script type="module" src="client/site.js"></script>
+    </body>
+</html>

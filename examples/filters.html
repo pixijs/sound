@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <title>Filters | PixiJS Sound</title>
+        <meta name="description" content="Try the filters of PixiJS Sound, such as reverb, panning and an equaliser.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600&family=Roboto:wght@400;500&family=Roboto+Mono&display=swap">
+        <link rel="stylesheet" href="css/site.css">
+        <script type="importmap">
+            {
+                "imports": {
+                    "pixi.js": "https://cdn.jsdelivr.net/npm/pixi.js@8/dist/pixi.min.mjs",
+                    "@pixi/sound": "../dist/pixi-sound.mjs"
+                }
+            }
+        </script>
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="wrap">
+                <a class="brand" href="../"><img src="resources/logo.svg" alt="PixiJS" width="76" height="26"> Sound</a>
+                <nav aria-label="Site">
+                    <a href="getting-started.html">Getting started</a>
+                    <a href="index.html" aria-current="page">Examples</a>
+                    <a href="../docs/index.html">API</a>
+                    <a href="https://github.com/pixijs/sound">GitHub</a>
+                </nav>
+            </div>
+        </header>
+        <main class="wrap">
+            <nav class="tabs" aria-label="Examples">
+                <a href="index.html">Basics</a>
+                <a href="sprites.html">Sprites</a>
+                <a href="filters.html" aria-current="page">Filters</a>
+                <a href="channels.html">Channels</a>
+                <a href="demo.html">Soundboard</a>
+            </nav>
+            <h1>Filters</h1>
+            <p>Filters change how a sound is heard, and run in order from top to bottom. They need WebAudio.</p>
+            <div class="buttons">
+                <button type="button" class="button primary" id="play">Play</button>
+                <button type="button" class="button" id="stop">Stop</button>
+            </div>
+            <div class="code"><pre><code id="output"></code></pre></div>
+            <ul class="filters"></ul>
+        </main>
+        <footer class="site-footer">
+            <div class="wrap">PixiJS Sound is <a href="https://github.com/pixijs/sound/blob/main/LICENSE">MIT licensed</a>.</div>
+        </footer>
+        <script type="module" src="client/filters.js"></script>
+    </body>
+</html>

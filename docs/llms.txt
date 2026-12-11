@@ -1,0 +1,56 @@
+# PixiJS Sound
+
+> Plays sounds in PixiJS apps, with filters, sprites, channels and streaming.
+
+## API
+
+- [README](index.html.md)
+- [Filter](Filter.html.md): Base class for all filters.
+- [Filterable](Filterable.html.md): Abstract class which SoundNodes and SoundContext both extend.
+- [filters.DistortionFilter](filters.DistortionFilter.html.md): Filter for adding distortion.
+- [filters.EqualizerFilter](filters.EqualizerFilter.html.md): Filter for adding equalizer bands.
+- [filters](filters.html.md): Set of dynamic filters to be applied to Sound.
+- [filters.MonoFilter](filters.MonoFilter.html.md): Combine all channels into mono channel.
+- [filters.ReverbFilter](filters.ReverbFilter.html.md): Filter for adding reverb.
+- [filters.StereoFilter](filters.StereoFilter.html.md): Filter for adding Stereo panning.
+- [filters.StreamFilter](filters.StreamFilter.html.md): Export a MediaStream to be recorded
+- [filters.TelephoneFilter](filters.TelephoneFilter.html.md): Creates a telephone-sound filter.
+- [htmlaudio](htmlaudio.html.md): Classes supporting non-WebAudio based browsers.
+- [htmlaudio.HTMLAudioContext](htmlaudio.HTMLAudioContext.html.md): The fallback version of WebAudioContext which uses `<audio>` instead of WebAudio API.
+- [htmlaudio.HTMLAudioInstance](htmlaudio.HTMLAudioInstance.html.md): Instance which wraps the `<audio>` element playback.
+- [htmlaudio.HTMLAudioMedia](htmlaudio.HTMLAudioMedia.html.md): The fallback version of Sound which uses `<audio>` instead of WebAudio API.
+- [IMedia](IMedia.html.md): Interface represents either a WebAudio source or an HTML5 AudioElement source
+- [IMediaContext](IMediaContext.html.md): Represents the audio context for playing back sounds.
+- [IMediaInstance](IMediaInstance.html.md): Interface for single instance return by a Sound play call.
+- [Options](Options.html.md): Options to use for creating sounds.
+- [PlayOptions](PlayOptions.html.md): Options used for sound playback.
+- [sound](sound-1.html.md)
+- [Sound](Sound.html.md): Sound represents a single piece of loaded media.
+- [soundAsset](soundAsset.html.md): Assets extension that loads audio files as Sound objects and adds them to the library under every alias.
+- [SoundChannel](SoundChannel.html.md): A named group of sounds with its own volume, mute, pause and (WebAudio only) filters, applied on top of each sound's own settings and under the global ones.
+- [SoundLibrary](SoundLibrary.html.md): Manages the playback of sounds.
+- [SoundMap](SoundMap.html.md)
+- [SoundSourceMap](SoundSourceMap.html.md)
+- [SoundSprite](SoundSprite.html.md): Object that represents a single Sound's sprite.
+- [SoundSpriteData](SoundSpriteData.html.md): Data for adding new sound sprites.
+- [SoundSpriteDataMap](SoundSpriteDataMap.html.md)
+- [SoundSprites](SoundSprites.html.md)
+- [utils.extensions](utils.extensions.html.md): The list of extensions that can be played.
+- [utils](utils.html.md): Utilities that work with sounds.
+- [utils.mimes](utils.mimes.html.md)
+- [utils.PLAY_ID](utils.PLAY_ID.html.md): Increment the alias for play once
+- [utils.playOnce](utils.playOnce.html.md): Create a new "Audio" stream based on given audio path and project uri; returns the audio object.
+- [utils.render](utils.render.html.md): Render image as Texture.
+- [utils.RenderOptions](utils.RenderOptions.html.md)
+- [utils.sineTone](utils.sineTone.html.md): Create a new sound for a sine wave-based tone at full scale (peaks at 1); use `volume` to make it quieter.
+- [utils.supported](utils.supported.html.md): The list of browser supported audio formats.
+- [utils.validateFormats](utils.validateFormats.html.md): Function to validate file type formats.
+- [webaudio](webaudio.html.md): Classes supporting WebAudio based browsers.
+- [webaudio.SourceClone](webaudio.SourceClone.html.md): Output for cloning source node.
+- [webaudio.WebAudioContext](webaudio.WebAudioContext.html.md): Main class to handle WebAudio API.
+- [webaudio.WebAudioInstance](webaudio.WebAudioInstance.html.md): A single play instance that handles the AudioBufferSourceNode.
+- [webaudio.WebAudioMedia](webaudio.WebAudioMedia.html.md): Represents a single sound element.
+- [webaudio.WebAudioNodes](webaudio.WebAudioNodes.html.md): Abstract class which SoundNodes and SoundContext both extend.
+- [webaudio.WebAudioStreamInstance](webaudio.WebAudioStreamInstance.html.md): A single play of a streaming sound, which handles the `<audio>` element.
+- [webaudio.WebAudioStreamMedia](webaudio.WebAudioStreamMedia.html.md): A sound that plays while it downloads, through an `<audio>` element connected to WebAudio.
+- [webaudio.WebAudioUtils](webaudio.WebAudioUtils.html.md): Internal class for Web Audio abstractions and convenience methods.

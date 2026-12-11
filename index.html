@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <title>PixiJS Sound</title>
+        <meta name="description" content="Plays sounds in PixiJS apps, with filters, sprites, channels and streaming.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600&family=Roboto:wght@400;500&family=Roboto+Mono&display=swap">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.0/codemirror.min.css" integrity="sha512-CCnciBUnVXwa6IQT9q8EmGcarNit9GdKI5nJnj56B1iu0LuD13Qn/GZ+IUkrZROZaBdutN718NK6mIXdUjZGqg==" crossorigin="anonymous" referrerpolicy="no-referrer">
+        <link rel="stylesheet" href="examples/css/site.css">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.0/codemirror.min.js" integrity="sha512-JpMCZgesTWh1iu/8ujURbwkJBgbgFWe3sTNCHdIuEvPwZuuN0nTUr2yawXahpgdEK7FOZUlW254Rp7AyDYJdjg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.0/mode/javascript/javascript.min.js" integrity="sha512-DJ/Flq7rxJDDhgkO49H/rmidX44jmxWot/ku3c+XXEF9XFal78KIpu7w6jEaQhK4jli1U3/yOH+Rp3cIIEYFPQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+        <script type="importmap">
+            {
+                "imports": {
+                    "pixi.js": "https://cdn.jsdelivr.net/npm/pixi.js@8/dist/pixi.min.mjs",
+                    "@pixi/sound": "./dist/pixi-sound.mjs"
+                }
+            }
+        </script>
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="wrap">
+                <a class="brand" href="./"><img src="examples/resources/logo.svg" alt="PixiJS" width="76" height="26"> Sound</a>
+                <nav aria-label="Site">
+                    <a href="examples/getting-started.html">Getting started</a>
+                    <a href="examples/index.html">Examples</a>
+                    <a href="./docs/index.html">API</a>
+                    <a href="https://github.com/pixijs/sound">GitHub</a>
+                </nav>
+            </div>
+        </header>
+        <div class="hero">
+            <div class="wrap">
+                <h1>Sound for PixiJS</h1>
+                <p>Play music and sound effects in your PixiJS games and apps.</p>
+                <div class="buttons">
+                    <a class="button primary" href="examples/getting-started.html">Get started</a>
+                    <a class="button" href="examples/index.html">See the examples</a>
+                </div>
+                <code class="install">npm install @pixi/sound</code>
+                <div class="visual" aria-hidden="true"></div>
+                <div class="pads">
+                    <button type="button" class="pad loop" data-sound="loop" aria-pressed="false">Music</button>
+                    <button type="button" class="pad" data-sound="bird">Bird</button>
+                    <button type="button" class="pad" data-sound="boing">Boing</button>
+                    <button type="button" class="pad" data-sound="chime">Chime</button>
+                    <button type="button" class="pad" data-sound="success">Success</button>
+                    <button type="button" class="pad" data-sound="sword">Sword</button>
+                    <button type="button" class="pad" data-sound="whistle">Whistle</button>
+                    <button type="button" class="pad" data-sound="applause">Applause</button>
+                </div>
+            </div>
+        </div>
+        <main class="wrap">
+            <div class="code"><pre><code>import { sound } from '@pixi/sound';
+import { Assets } from 'pixi.js';
+
+await Assets.load({ alias: 'coin', src: 'coin.mp3' });
+sound.play('coin');</code></pre></div>
+            <div class="grid">
+                <div class="panel"><h2>Loads with Assets</h2><p>Sounds load with your textures through <code>Assets</code>, and play by name.</p></div>
+                <div class="panel"><h2>Music and effects</h2><p><a href="examples/channels.html">Channels</a> give groups of sounds their own volume, mute and pause.</p></div>
+                <div class="panel"><h2>Sound sprites</h2><p>Pack short sounds into <a href="examples/sprites.html">one file</a>, like a spritesheet.</p></div>
+                <div class="panel"><h2>Filters</h2><p>Add reverb, panning, an equaliser and more to <a href="examples/filters.html">a sound, a channel or everything</a>.</p></div>
+                <div class="panel"><h2>Streaming</h2><p>Long music starts while it downloads, without decoding the whole file first.</p></div>
+                <div class="panel"><h2>Browser quirks handled</h2><p>Audio starts on the first click, pauses when the window loses focus, and recovers after a call on iOS.</p></div>
+            </div>
+        </main>
+        <footer class="site-footer">
+            <div class="wrap">PixiJS Sound is <a href="https://github.com/pixijs/sound/blob/main/LICENSE">MIT licensed</a>.</div>
+        </footer>
+        <script type="module" src="examples/client/site.js"></script>
+        <script type="module" src="examples/client/home.js"></script>
+    </body>
+</html>
