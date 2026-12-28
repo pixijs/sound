@@ -499,11 +499,15 @@ class WebAudioInstance extends EventEmitter implements IMediaInstance
                 const duration: number = this._duration;
                 let progress: number;
 
-                if (this._source.loopStart)
-                {
-                    const soundLength = this._source.loopEnd - this._source.loopStart;
+                const { loopStart, loopEnd } = this._source;
 
-                    progress = (this._source.loopStart + (this._elapsed % soundLength)) / duration;
+                // `_elapsed` is a position in the buffer: wrap the part past the region's start
+                if (loopStart && this._elapsed > loopStart)
+                {
+                    // a loopEnd of 0 loops to the end of the buffer
+                    const length = (loopEnd || duration) - loopStart;
+
+                    progress = (loopStart + ((this._elapsed - loopStart) % length)) / duration;
                 }
                 else
                 {
