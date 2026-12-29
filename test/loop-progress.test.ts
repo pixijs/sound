@@ -97,6 +97,27 @@ describe('Progress of a looping region (webaudio)', () =>
         instance.stop();
     });
 
+    it('keeps in step when loop is turned back on past the region', async () =>
+    {
+        const { audioContext } = sound.context as webaudio.WebAudioContext;
+        const instance: IMediaInstance = await mySound.play({ start: 5, end: 6, loop: true });
+
+        instance.loop = false;
+        await play(1.5);
+        instance.loop = true;
+
+        const turnedOnAt = audioContext.currentTime;
+
+        await play(0.3);
+        const [progress, played] = await new Promise<[number, number]>((resolve) =>
+        {
+            instance.once('progress', (value: number) => resolve([value, audioContext.currentTime - turnedOnAt]));
+        });
+
+        expect(progress).toBeCloseTo((5 + (played % 1)) / 10, 2);
+        instance.stop();
+    });
+
     it('resumes where it paused after looping, with loop turned off', async () =>
     {
         const instance: IMediaInstance = await mySound.play({ start: 5, end: 6, loop: true });
