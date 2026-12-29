@@ -22,7 +22,7 @@ describe('Progress of a looping region (webaudio)', () =>
     });
 
     it.each([
-        ['in the middle', 5, 5.2],
+        ['in the middle', 5.1, 5.3],
         ['at the start of the sound', 0, 0.2],
         ['to the end of the sound', 9.8, null],
         ['with an end past the sound', 9.8, 12],
@@ -43,6 +43,7 @@ describe('Progress of a looping region (webaudio)', () =>
 
         const to = Math.min(end ?? 10, 10) / 10;
 
+        expect(values[0]).toBeCloseTo(start / 10, 2);
         for (const progress of values)
         {
             expect(progress).toBeGreaterThanOrEqual(start / 10);
@@ -60,6 +61,28 @@ describe('Progress of a looping region (webaudio)', () =>
 
         await vi.waitFor(() => expect(audioContext.currentTime).toBeGreaterThan(until), { timeout: 5000 });
     }
+
+    it('keeps in step with the audio as it loops', async () =>
+    {
+        const { audioContext } = sound.context as webaudio.WebAudioContext;
+        const instance: IMediaInstance = await mySound.play({ start: 5.3, end: 6.3, loop: true });
+        const startedAt = audioContext.currentTime;
+
+        await play(1.5);
+        const [progress, played] = await new Promise<[number, number]>((resolve) =>
+        {
+            instance.once('progress', (value: number) => resolve([value, audioContext.currentTime - startedAt]));
+        });
+
+        expect(progress).toBeCloseTo((5.3 + (played % 1)) / 10, 2);
+    });
+
+    it('starts from 0 when the start is the end of the sound', async () =>
+    {
+        const instance: IMediaInstance = await mySound.play({ start: 10, loop: true });
+
+        expect(instance.progress).toBe(0);
+    });
 
     it('goes on past the region when loop is turned off', async () =>
     {
