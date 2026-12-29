@@ -51,4 +51,47 @@ describe('Progress of a looping region (webaudio)', () =>
         // it went back to the start of the region
         expect(values.some((progress, i) => progress < values[i - 1]!)).toBe(true);
     });
+
+    /** Lets the audio clock move on by `seconds`. */
+    async function play(seconds: number): Promise<void>
+    {
+        const { audioContext } = sound.context as webaudio.WebAudioContext;
+        const until = audioContext.currentTime + seconds;
+
+        await vi.waitFor(() => expect(audioContext.currentTime).toBeGreaterThan(until), { timeout: 5000 });
+    }
+
+    it('goes on past the region when loop is turned off', async () =>
+    {
+        const instance: IMediaInstance = await mySound.play({ start: 0, end: 0.2, loop: true });
+
+        await play(0.5);
+        instance.loop = false;
+        await play(0.4);
+
+        // the region ends at 0.02 of the sound
+        await vi.waitFor(() => expect(instance.progress).toBeGreaterThan(0.03));
+        instance.stop();
+    });
+
+    it('resumes where it paused after looping, with loop turned off', async () =>
+    {
+        const instance: IMediaInstance = await mySound.play({ start: 5, end: 6, loop: true });
+        let ended = false;
+
+        instance.on('end', () => { ended = true; });
+        await play(1.3);
+        instance.loop = false;
+        instance.paused = true;
+
+        const paused = instance.progress;
+
+        instance.paused = false;
+        await play(0.2);
+
+        expect(ended).toBe(false);
+        expect(paused).toBeLessThan(0.6);
+        expect(instance.progress).toBeGreaterThan(paused);
+        instance.stop();
+    });
 });
