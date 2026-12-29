@@ -201,7 +201,20 @@ class WebAudioInstance extends EventEmitter implements IMediaInstance
         const sound = this._media.parent;
 
         // Updating looping
-        this._source.loop = this._loop || sound.loop;
+        const loop = this._loop || sound.loop;
+
+        // a loop turned back on past the region's end jumps to its start, so `_elapsed` does too
+        if (loop && !this._source.loop && this._source.loopEnd)
+        {
+            const now = this._now();
+
+            if (this._elapsed + ((now - this._lastUpdate) * this._source.playbackRate.value) >= this._source.loopEnd)
+            {
+                this._elapsed = this._source.loopStart;
+                this._lastUpdate = now;
+            }
+        }
+        this._source.loop = loop;
 
         // Update the volume
         const globalVolume = global.volume * (global.muted ? 0 : 1);
