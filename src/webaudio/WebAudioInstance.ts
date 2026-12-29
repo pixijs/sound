@@ -356,7 +356,8 @@ class WebAudioInstance extends EventEmitter implements IMediaInstance
 
         if (this._loop)
         {
-            this._source.loopEnd = end!;
+            // with a loopEnd of 0, Firefox and WebKit ignore loopStart and loop the whole sound
+            this._source.loopEnd = end || this._source.buffer!.duration;
             this._source.loopStart = this._loopRegionStart;
             this._source.start(0, start);
         }

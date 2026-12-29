@@ -77,6 +77,18 @@ describe('Progress of a looping region (webaudio)', () =>
         expect(progress).toBeCloseTo((5.3 + (played % 1)) / 10, 2);
     });
 
+    it('repeats only from the start when there is no end', async () =>
+    {
+        const spy = vi.spyOn(AudioBufferSourceNode.prototype, 'start');
+        const instance: IMediaInstance = await mySound.play({ start: 7, loop: true });
+        const source = spy.mock.contexts[0] as AudioBufferSourceNode;
+
+        expect(source.loopStart).toBe(7);
+        expect(source.loopEnd).toBe(10);
+        instance.stop();
+        spy.mockRestore();
+    });
+
     it('starts from 0 when the start is the end of the sound', async () =>
     {
         const instance: IMediaInstance = await mySound.play({ start: 10, loop: true });
